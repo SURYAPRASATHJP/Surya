@@ -1,10 +1,13 @@
 import Link from "next/link";
 
+import HeroCanvas from "@/components/hero/HeroCanvas";
 import { getFeaturedProjects, getSiteSettings } from "@/lib/queries";
 import { AVAILABILITY_LABEL } from "@/lib/types";
 
-// The Three.js hero accent scene is still Phase 1 - see PROJECT_SPEC.md
-// section 13. All copy here comes from siteSettings, never from JSX strings.
+// All copy here comes from siteSettings, never from JSX strings. The hero
+// section has a subtle Three.js particle accent behind the copy - see
+// components/hero/. It is decoration only: aria-hidden, pointer-events:none,
+// and it bails out entirely under prefers-reduced-motion.
 export default async function HomePage() {
   const [settings, featured] = await Promise.all([
     getSiteSettings(),
@@ -13,7 +16,8 @@ export default async function HomePage() {
 
   return (
     <div className="animate-fade-up">
-      <section className="border-b border-hairline">
+      <section className="relative border-b border-hairline">
+        <HeroCanvas />
         <div className="container-page py-20 sm:py-28">
           <div className="mb-5 flex flex-wrap items-center gap-3">
             <p className="label-mono inline-flex items-center gap-2 rounded-full border border-hairline px-3 py-1">
