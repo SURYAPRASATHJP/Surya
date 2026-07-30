@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { JsonLd } from "@/components/seo/JsonLd";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { formatTimelineRange, portableTextToParagraphs } from "@/lib/content";
 import {
@@ -11,13 +12,33 @@ import {
   getTestimonials,
   getTimeline,
 } from "@/lib/queries";
+import { buildPersonSchema } from "@/lib/seo";
 import { TIMELINE_TYPE_LABEL } from "@/lib/types";
 
-export const metadata: Metadata = {
-  title: "About",
-  description:
-    "Background, capabilities, skills and the route from hackathon wins to shipped AI.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  const title = "About";
+  const description =
+    `${settings.ownerName} - background, capabilities, skills and career ` +
+    `timeline. ${settings.ownerOneLiner}`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: "/about" },
+    openGraph: {
+      title: `${title} - ${settings.ownerName}`,
+      description,
+      url: "/about",
+      type: "profile",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} - ${settings.ownerName}`,
+      description,
+    },
+  };
+}
 
 export default async function AboutPage() {
   const [
@@ -42,6 +63,8 @@ export default async function AboutPage() {
 
   return (
     <>
+      <JsonLd schema={buildPersonSchema(settings)} />
+
       <PageHeader
         eyebrow="Background"
         title="About"

@@ -1,8 +1,27 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import HeroCanvas from "@/components/hero/HeroCanvas";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { getFeaturedProjects, getSiteSettings } from "@/lib/queries";
+import { buildPersonSchema, buildWebSiteSchema } from "@/lib/seo";
 import { AVAILABILITY_LABEL } from "@/lib/types";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  const title = `${settings.ownerName} - ${settings.ownerRole ?? "Portfolio"}`;
+  const description = settings.seoDescription ?? settings.ownerOneLiner;
+
+  return {
+    // The root layout already sets this title; declaring `absolute` stops the
+    // "%s - Name" template from doubling the name on the home page.
+    title: { absolute: title },
+    description,
+    alternates: { canonical: "/" },
+    openGraph: { title, description, url: "/", type: "website" },
+    twitter: { card: "summary_large_image", title, description },
+  };
+}
 
 // All copy here comes from siteSettings, never from JSX strings. The hero
 // section has a subtle Three.js particle accent behind the copy - see
@@ -16,6 +35,9 @@ export default async function HomePage() {
 
   return (
     <div className="animate-fade-up">
+      <JsonLd schema={buildPersonSchema(settings)} />
+      <JsonLd schema={buildWebSiteSchema(settings)} />
+
       <section className="relative border-b border-hairline">
         <HeroCanvas />
         <div className="container-page py-20 sm:py-28">
