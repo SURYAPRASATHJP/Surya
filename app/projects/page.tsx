@@ -12,9 +12,26 @@ import {
 } from "@/lib/project-filters";
 import { getAllProjects } from "@/lib/queries";
 
+const TITLE = "Projects";
+const DESCRIPTION =
+  "Retrieval pipelines, ML classifiers, agents and award-winning systems - " +
+  "each version-controlled, evaluated and deployed.";
+
 export const metadata: Metadata = {
-  title: "Projects",
-  description: "Things I have designed, built and shipped.",
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: { canonical: "/projects" },
+  openGraph: {
+    title: TITLE,
+    description: DESCRIPTION,
+    url: "/projects",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+  },
 };
 
 interface ProjectsPageProps {

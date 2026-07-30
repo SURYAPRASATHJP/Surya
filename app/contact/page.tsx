@@ -4,9 +4,25 @@ import { ContactForm } from "@/components/contact/ContactForm";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { getFaqs, getSiteSettings } from "@/lib/queries";
 
+const TITLE = "Contact";
+const DESCRIPTION =
+  "Get in touch about GenAI and ML roles, collaboration or hiring.";
+
 export const metadata: Metadata = {
-  title: "Contact",
-  description: "Get in touch about work, collaboration or hiring.",
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: { canonical: "/contact" },
+  openGraph: {
+    title: TITLE,
+    description: DESCRIPTION,
+    url: "/contact",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+  },
 };
 
 export default async function ContactPage() {

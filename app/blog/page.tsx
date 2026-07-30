@@ -4,9 +4,26 @@ import Link from "next/link";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { getAllPosts } from "@/lib/queries";
 
+const TITLE = "Blog";
+const DESCRIPTION =
+  "Writing on building software, machine learning and shipping - own posts " +
+  "and syndicated writing in one feed.";
+
 export const metadata: Metadata = {
-  title: "Blog",
-  description: "Writing on building software, design and shipping.",
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: { canonical: "/blog" },
+  openGraph: {
+    title: TITLE,
+    description: DESCRIPTION,
+    url: "/blog",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+  },
 };
 
 // Phase 2 adds the Medium/Substack RSS merge.

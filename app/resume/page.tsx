@@ -3,9 +3,24 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { getSiteSettings } from "@/lib/queries";
 
+const TITLE = "Resume";
+const DESCRIPTION = "Download my resume as a PDF.";
+
 export const metadata: Metadata = {
-  title: "Resume",
-  description: "Download my resume as a PDF.",
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: { canonical: "/resume" },
+  openGraph: {
+    title: TITLE,
+    description: DESCRIPTION,
+    url: "/resume",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+  },
 };
 
 export default async function ResumePage() {
