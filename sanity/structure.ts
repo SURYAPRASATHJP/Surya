@@ -18,8 +18,12 @@ export const structure: StructureResolver = (S) =>
       S.documentTypeListItem("project").title("Projects"),
       S.documentTypeListItem("post").title("Blog posts"),
       S.divider(),
+      S.documentTypeListItem("capability").title("Capabilities"),
+      S.documentTypeListItem("skillGroup").title("Skill groups"),
       S.documentTypeListItem("timelineEntry").title("Timeline"),
-      S.documentTypeListItem("skill").title("Skills"),
+      S.documentTypeListItem("faq").title("FAQs"),
+      S.divider(),
+      S.documentTypeListItem("skill").title("Skills (legacy)"),
       S.documentTypeListItem("certification").title("Certifications"),
       S.documentTypeListItem("testimonial").title("Testimonials"),
     ]);
