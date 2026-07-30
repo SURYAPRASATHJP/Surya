@@ -1,0 +1,103 @@
+import Link from "next/link";
+
+import { getFeaturedProjects, getSiteSettings } from "@/lib/queries";
+import { AVAILABILITY_LABEL } from "@/lib/types";
+
+// Phase 0 shell. The Three.js hero scene and featured-project cards
+// land in Phase 1 - see PROJECT_SPEC.md section 13.
+export default async function HomePage() {
+  const [settings, featured] = await Promise.all([
+    getSiteSettings(),
+    getFeaturedProjects(),
+  ]);
+
+  return (
+    <div className="animate-fade-up">
+      <section className="border-b border-hairline">
+        <div className="container-page py-20 sm:py-28">
+          <p className="label-mono mb-5 inline-flex items-center gap-2 rounded-full border border-hairline px-3 py-1">
+            <span className="h-1.5 w-1.5 rounded-full bg-accent shadow-glow" />
+            {AVAILABILITY_LABEL[settings.availabilityStatus]}
+          </p>
+
+          <h1 className="max-w-3xl text-balance text-4xl font-semibold leading-tight sm:text-6xl">
+            {settings.ownerName}
+          </h1>
+          <p className="mt-5 max-w-prose text-lg text-content-muted">
+            {settings.ownerOneLiner}
+          </p>
+
+          <div className="mt-9 flex flex-wrap gap-3">
+            <Link
+              href="/projects"
+              className="rounded border border-accent/40 bg-accent/10 px-5 py-2.5 font-mono text-sm text-accent transition-all hover:bg-accent/20 hover:shadow-glow"
+            >
+              View my work
+            </Link>
+            <Link
+              href="/chat"
+              className="rounded border border-hairline px-5 py-2.5 font-mono text-sm text-content-muted transition-colors hover:border-accent/30 hover:text-content"
+            >
+              Chat with my AI
+            </Link>
+            <Link
+              href="/resume"
+              className="rounded border border-hairline px-5 py-2.5 font-mono text-sm text-content-muted transition-colors hover:border-accent/30 hover:text-content"
+            >
+              Resume
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {settings.currentlyWorkingOn && (
+        <section className="border-b border-hairline">
+          <div className="container-page py-10">
+            <p className="label-mono mb-2">Currently working on</p>
+            <p className="max-w-prose text-content-muted">
+              {settings.currentlyWorkingOn}
+            </p>
+          </div>
+        </section>
+      )}
+
+      <section className="container-page py-14">
+        <div className="mb-6 flex items-baseline justify-between gap-4">
+          <h2 className="text-xl font-semibold">Featured work</h2>
+          <Link
+            href="/projects"
+            className="font-mono text-xs text-content-muted transition-colors hover:text-accent"
+          >
+            All projects →
+          </Link>
+        </div>
+
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {featured.map((project) => (
+            <li key={project._id}>
+              <Link
+                href={`/projects/${project.slug}`}
+                className="surface-card block h-full p-5"
+              >
+                <div className="mb-2 flex items-center gap-2">
+                  <h3 className="text-base font-semibold">{project.title}</h3>
+                  {project.isWIP && (
+                    <span className="rounded border border-accent-gold/40 px-1.5 py-0.5 font-mono text-[10px] uppercase text-accent-gold">
+                      WIP
+                    </span>
+                  )}
+                </div>
+                <p className="text-sm leading-relaxed text-content-muted">
+                  {project.description}
+                </p>
+                <p className="mt-4 font-mono text-[11px] text-content-faint">
+                  {project.techStack.slice(0, 4).join(" · ")}
+                </p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
