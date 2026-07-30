@@ -1,0 +1,70 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Fixed dark theme. Do not add a light mode or prefers-color-scheme block. */
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-base text-content font-sans antialiased;
+  }
+
+  ::selection {
+    @apply bg-accent/25 text-content;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-accent/70 ring-offset-2 ring-offset-base;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-mono tracking-tight text-content;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+
+  .surface-card {
+    @apply rounded-lg border border-hairline bg-surface/60 transition-all duration-200;
+  }
+
+  .surface-card:hover {
+    @apply -translate-y-0.5 border-accent/30 bg-surface shadow-lift;
+  }
+
+  .label-mono {
+    @apply font-mono text-xs uppercase tracking-[0.18em] text-content-muted;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .bg-grid-faint {
+    @apply bg-grid bg-grid;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
