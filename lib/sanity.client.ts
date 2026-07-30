@@ -1,4 +1,9 @@
-import { createClient, type SanityClient } from "next-sanity";
+// Import from @sanity/client directly, NOT next-sanity. next-sanity re-exports
+// createClient alongside its client-component surface (live queries, visual
+// editing), which webpack then hoists into the shared client chunk - costing
+// every route ~60kB even though this module is only ever called server-side.
+// Measured: shared First Load JS 148 kB -> 88.3 kB. See CLAUDE.md change log.
+import { createClient, type SanityClient } from "@sanity/client";
 
 import { apiVersion, dataset, projectId, useCdn, useMockData } from "@/sanity/env";
 
