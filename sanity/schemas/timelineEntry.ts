@@ -31,10 +31,25 @@ export const timelineEntry = defineType({
       validation: (r) => r.required(),
     }),
     defineField({
+      name: "order",
+      type: "number",
+      description:
+        "Sort key, oldest first. Required: the 'Now' and 'Next' entries have " +
+        "no real date, so a date-derived sort cannot order the list.",
+      initialValue: 0,
+      validation: (r) => r.required(),
+    }),
+    defineField({
+      name: "yearLabel",
+      title: "Year label",
+      type: "string",
+      description: `Short display label, e.g. "'26", "Now", "Next".`,
+    }),
+    defineField({
       name: "startDate",
       type: "date",
       options: { dateFormat: "YYYY-MM" },
-      validation: (r) => r.required(),
+      description: "Optional - milestones may only have a year label.",
     }),
     defineField({
       name: "endDate",
@@ -46,9 +61,9 @@ export const timelineEntry = defineType({
   ],
   orderings: [
     {
-      title: "Most recent first",
-      name: "startDesc",
-      by: [{ field: "startDate", direction: "desc" }],
+      title: "Oldest first",
+      name: "orderAsc",
+      by: [{ field: "order", direction: "asc" }],
     },
   ],
   preview: {
