@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
+import { ContactForm } from "@/components/contact/ContactForm";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { PhasePlaceholder } from "@/components/ui/PhasePlaceholder";
 import { getFaqs, getSiteSettings } from "@/lib/queries";
 
 export const metadata: Metadata = {
@@ -20,7 +20,7 @@ export default async function ContactPage() {
       <PageHeader
         eyebrow="Get in touch"
         title="Contact"
-        description="The form lands in Phase 1. Email works today."
+        description="Send a message directly, or reach out over email or LinkedIn."
       />
       <div className="container-page space-y-14 py-12">
         <div className="flex flex-wrap gap-4">
@@ -50,6 +50,11 @@ export default async function ContactPage() {
           )}
         </div>
 
+        <section className="max-w-xl">
+          <h2 className="label-mono mb-4">Send a message</h2>
+          <ContactForm />
+        </section>
+
         {faqs.length > 0 && (
           <section>
             <h2 className="label-mono mb-4">For recruiters</h2>
@@ -66,7 +71,6 @@ export default async function ContactPage() {
           </section>
         )}
       </div>
-      <PhasePlaceholder phase="Phase 1 — contact form" />
     </>
   );
 }
