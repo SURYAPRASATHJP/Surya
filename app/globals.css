@@ -46,6 +46,16 @@
   .label-mono {
     @apply font-mono text-xs uppercase tracking-[0.18em] text-content-muted;
   }
+
+  /* Two-digit index in front of a capability or skill group, e.g. "01". */
+  .num-mono {
+    @apply font-mono text-xs tracking-[0.12em] text-accent;
+  }
+
+  /* Small pill for a tech-stack or skill-group item. */
+  .tag-pill {
+    @apply rounded-full border border-hairline bg-surface/40 px-2.5 py-1 font-mono text-[11px] text-content-muted;
+  }
 }
 
 @layer utilities {

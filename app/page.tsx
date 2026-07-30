@@ -3,8 +3,8 @@ import Link from "next/link";
 import { getFeaturedProjects, getSiteSettings } from "@/lib/queries";
 import { AVAILABILITY_LABEL } from "@/lib/types";
 
-// Phase 0 shell. The Three.js hero scene and featured-project cards
-// land in Phase 1 - see PROJECT_SPEC.md section 13.
+// The Three.js hero accent scene is still Phase 1 - see PROJECT_SPEC.md
+// section 13. All copy here comes from siteSettings, never from JSX strings.
 export default async function HomePage() {
   const [settings, featured] = await Promise.all([
     getSiteSettings(),
@@ -15,14 +15,24 @@ export default async function HomePage() {
     <div className="animate-fade-up">
       <section className="border-b border-hairline">
         <div className="container-page py-20 sm:py-28">
-          <p className="label-mono mb-5 inline-flex items-center gap-2 rounded-full border border-hairline px-3 py-1">
-            <span className="h-1.5 w-1.5 rounded-full bg-accent shadow-glow" />
-            {AVAILABILITY_LABEL[settings.availabilityStatus]}
-          </p>
+          <div className="mb-5 flex flex-wrap items-center gap-3">
+            <p className="label-mono inline-flex items-center gap-2 rounded-full border border-hairline px-3 py-1">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent shadow-glow" />
+              {AVAILABILITY_LABEL[settings.availabilityStatus]}
+            </p>
+            {settings.location && (
+              <p className="label-mono">{settings.location}</p>
+            )}
+          </div>
 
           <h1 className="max-w-3xl text-balance text-4xl font-semibold leading-tight sm:text-6xl">
             {settings.ownerName}
           </h1>
+          {settings.ownerRole && (
+            <p className="mt-3 font-mono text-sm text-accent sm:text-base">
+              {settings.ownerRole}
+            </p>
+          )}
           <p className="mt-5 max-w-prose text-lg text-content-muted">
             {settings.ownerOneLiner}
           </p>
