@@ -5,6 +5,7 @@ import { Umami } from "@/components/analytics/Umami";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { getSiteSettings } from "@/lib/queries";
+import { getSiteUrl } from "@/lib/seo";
 
 import "./globals.css";
 
@@ -26,9 +27,23 @@ export async function generateMetadata(): Promise<Metadata> {
   const description = settings.seoDescription ?? settings.ownerOneLiner;
 
   return {
+    // metadataBase makes every relative OG/Twitter image URL absolute.
+    // Without it Next emits a relative path and social scrapers drop the card.
+    metadataBase: new URL(getSiteUrl()),
     title: { default: title, template: `%s - ${settings.ownerName}` },
     description,
-    openGraph: { title, description, type: "website" },
+    applicationName: settings.ownerName,
+    authors: [{ name: settings.ownerName }],
+    creator: settings.ownerName,
+    alternates: { canonical: "/" },
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      siteName: settings.ownerName,
+      url: "/",
+      locale: "en_US",
+    },
     twitter: { card: "summary_large_image", title, description },
     robots: { index: true, follow: true },
   };
