@@ -30,7 +30,9 @@ export async function generateMetadata(): Promise<Metadata> {
       title: `${title} - ${settings.ownerName}`,
       description,
       url: "/about",
+      siteName: settings.ownerName,
       type: "profile",
+      locale: "en_US",
     },
     twitter: {
       card: "summary_large_image",

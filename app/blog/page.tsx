@@ -2,29 +2,23 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { PageHeader } from "@/components/ui/PageHeader";
-import { getAllPosts } from "@/lib/queries";
+import { buildRouteMetadata } from "@/lib/seo";
+import { getAllPosts, getSiteSettings } from "@/lib/queries";
 
 const TITLE = "Blog";
 const DESCRIPTION =
   "Writing on building software, machine learning and shipping - own posts " +
   "and syndicated writing in one feed.";
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  alternates: { canonical: "/blog" },
-  openGraph: {
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  return buildRouteMetadata({
     title: TITLE,
     description: DESCRIPTION,
-    url: "/blog",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: TITLE,
-    description: DESCRIPTION,
-  },
-};
+    path: "/blog",
+    siteName: settings.ownerName,
+  });
+}
 
 // Phase 2 adds the Medium/Substack RSS merge.
 export default async function BlogPage() {

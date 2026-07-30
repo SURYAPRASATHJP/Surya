@@ -1,27 +1,21 @@
 import type { Metadata } from "next";
 
 import { PageHeader } from "@/components/ui/PageHeader";
+import { buildRouteMetadata } from "@/lib/seo";
 import { getSiteSettings } from "@/lib/queries";
 
 const TITLE = "Resume";
 const DESCRIPTION = "Download my resume as a PDF.";
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  alternates: { canonical: "/resume" },
-  openGraph: {
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  return buildRouteMetadata({
     title: TITLE,
     description: DESCRIPTION,
-    url: "/resume",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: TITLE,
-    description: DESCRIPTION,
-  },
-};
+    path: "/resume",
+    siteName: settings.ownerName,
+  });
+}
 
 export default async function ResumePage() {
   const settings = await getSiteSettings();

@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import type { Post, Project, SiteSettings } from "./types";
 
 /**
@@ -20,6 +22,46 @@ export function absoluteUrl(path = ""): string {
   const base = getSiteUrl().replace(/\/$/, "");
   if (!path) return base;
   return `${base}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
+type RouteMetadata = Pick<
+  Metadata,
+  "title" | "description" | "alternates" | "openGraph" | "twitter"
+>;
+
+/**
+ * Per-route metadata with canonical, Open Graph and Twitter tags.
+ *
+ * Next does NOT deep-merge `openGraph` - a page-level object replaces the
+ * layout's entirely. Without this helper every page silently dropped the
+ * layout's `siteName`, so each route must restate it.
+ */
+export function buildRouteMetadata(opts: {
+  title: string;
+  description: string;
+  path: string;
+  siteName: string;
+  /** Title used in the OG/Twitter card, which has no title template applied. */
+  cardTitle?: string;
+  type?: "website" | "article" | "profile";
+}): RouteMetadata {
+  const { title, description, path, siteName } = opts;
+  const cardTitle = opts.cardTitle ?? `${title} - ${siteName}`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      title: cardTitle,
+      description,
+      url: path,
+      siteName,
+      type: opts.type ?? "website",
+      locale: "en_US",
+    },
+    twitter: { card: "summary_large_image", title: cardTitle, description },
+  };
 }
 
 /** Social profile URLs, used as `sameAs` on the Person node. */

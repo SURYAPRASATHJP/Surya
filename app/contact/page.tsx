@@ -2,28 +2,22 @@ import type { Metadata } from "next";
 
 import { ContactForm } from "@/components/contact/ContactForm";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { buildRouteMetadata } from "@/lib/seo";
 import { getFaqs, getSiteSettings } from "@/lib/queries";
 
 const TITLE = "Contact";
 const DESCRIPTION =
   "Get in touch about GenAI and ML roles, collaboration or hiring.";
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  alternates: { canonical: "/contact" },
-  openGraph: {
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  return buildRouteMetadata({
     title: TITLE,
     description: DESCRIPTION,
-    url: "/contact",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: TITLE,
-    description: DESCRIPTION,
-  },
-};
+    path: "/contact",
+    siteName: settings.ownerName,
+  });
+}
 
 export default async function ContactPage() {
   const [settings, faqs] = await Promise.all([getSiteSettings(), getFaqs()]);

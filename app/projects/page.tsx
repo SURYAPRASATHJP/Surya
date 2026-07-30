@@ -4,35 +4,29 @@ import { Suspense } from "react";
 import { ProjectControls } from "@/components/projects/ProjectControls";
 import { ProjectGrid } from "@/components/projects/ProjectGrid";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { buildRouteMetadata } from "@/lib/seo";
 import {
   applyProjectFilters,
   getAvailableCategories,
   parseProjectSearchParams,
   type RawSearchParams,
 } from "@/lib/project-filters";
-import { getAllProjects } from "@/lib/queries";
+import { getAllProjects, getSiteSettings } from "@/lib/queries";
 
 const TITLE = "Projects";
 const DESCRIPTION =
   "Retrieval pipelines, ML classifiers, agents and award-winning systems - " +
   "each version-controlled, evaluated and deployed.";
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  alternates: { canonical: "/projects" },
-  openGraph: {
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  return buildRouteMetadata({
     title: TITLE,
     description: DESCRIPTION,
-    url: "/projects",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: TITLE,
-    description: DESCRIPTION,
-  },
-};
+    path: "/projects",
+    siteName: settings.ownerName,
+  });
+}
 
 interface ProjectsPageProps {
   searchParams: RawSearchParams;
@@ -46,7 +40,9 @@ interface ProjectsPageProps {
  * JavaScript disabled, because filtering happens here on the server from
  * whatever `searchParams` the request arrived with.
  */
-export default async function ProjectsPage({ searchParams }: ProjectsPageProps) {
+export default async function ProjectsPage({
+  searchParams,
+}: ProjectsPageProps) {
   const projects = await getAllProjects();
   const availableCategories = getAvailableCategories(projects);
   const params = parseProjectSearchParams(searchParams, availableCategories);
