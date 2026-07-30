@@ -56,6 +56,42 @@
   .tag-pill {
     @apply rounded-full border border-hairline bg-surface/40 px-2.5 py-1 font-mono text-[11px] text-content-muted;
   }
+
+  /*
+   * /projects card: a native <details>/<summary> disclosure so the expanded
+   * detail is keyboard- and screen-reader-native, not a custom aria-expanded
+   * div. We override the browser's default "hide everything but <summary>
+   * when closed" behaviour so the expanded panel can additionally be
+   * revealed on hover/focus-within as a peek, on top of the native
+   * click-to-toggle [open] state - see components/projects/ProjectCard.tsx
+   * for the full rationale.
+   */
+  .project-card-summary {
+    list-style: none;
+  }
+
+  .project-card-summary::marker,
+  .project-card-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .project-card-expanded {
+    display: none;
+  }
+
+  .project-card:hover .project-card-expanded,
+  .project-card:focus-within .project-card-expanded,
+  .project-card[open] .project-card-expanded {
+    display: block;
+  }
+
+  /* Hidden once the panel is already visible some other way, so the hint
+     never contradicts what's on screen. */
+  .project-card:hover .project-card-hint,
+  .project-card:focus-within .project-card-hint,
+  .project-card[open] .project-card-hint {
+    display: none;
+  }
 }
 
 @layer utilities {
