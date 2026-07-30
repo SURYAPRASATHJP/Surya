@@ -72,7 +72,7 @@ export function ProjectCard({ project, view }: ProjectCardProps) {
         <div className="mt-4 flex flex-wrap gap-4">
           <Link
             href={`/projects/${project.slug}`}
-            className="font-mono text-sm text-accent hover:underline"
+            className="inline-flex min-h-[24px] items-center font-mono text-sm text-accent hover:underline"
           >
             View project
           </Link>
@@ -81,7 +81,7 @@ export function ProjectCard({ project, view }: ProjectCardProps) {
               href={project.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-mono text-sm text-accent hover:underline"
+              className="inline-flex min-h-[24px] items-center font-mono text-sm text-accent hover:underline"
             >
               Live demo
             </a>
@@ -91,7 +91,7 @@ export function ProjectCard({ project, view }: ProjectCardProps) {
               href={project.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-mono text-sm text-accent hover:underline"
+              className="inline-flex min-h-[24px] items-center font-mono text-sm text-accent hover:underline"
             >
               GitHub
             </a>

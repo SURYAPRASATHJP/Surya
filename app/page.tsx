@@ -109,7 +109,7 @@ export default async function HomePage() {
           <h2 className="text-xl font-semibold">Featured work</h2>
           <Link
             href="/projects"
-            className="font-mono text-xs text-content-muted transition-colors hover:text-accent"
+            className="inline-flex min-h-[24px] items-center font-mono text-xs text-content-muted transition-colors hover:text-accent"
           >
             All projects →
           </Link>

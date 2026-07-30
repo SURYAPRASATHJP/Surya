@@ -25,14 +25,14 @@ export async function Footer() {
               href={link.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-mono text-xs text-content-muted transition-colors hover:text-accent"
+              className="inline-flex min-h-[24px] items-center font-mono text-xs text-content-muted transition-colors hover:text-accent"
             >
               {PLATFORM_LABEL[link.platform] ?? link.platform}
             </a>
           ))}
           <a
             href={`mailto:${settings.email}`}
-            className="font-mono text-xs text-content-muted transition-colors hover:text-accent"
+            className="inline-flex min-h-[24px] items-center font-mono text-xs text-content-muted transition-colors hover:text-accent"
           >
             Email
           </a>

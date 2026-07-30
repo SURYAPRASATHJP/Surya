@@ -22,7 +22,7 @@ export async function Header() {
       <div className="container-page flex h-16 items-center justify-between gap-6">
         <Link
           href="/"
-          className="font-mono text-sm font-semibold tracking-tight text-content transition-colors hover:text-accent"
+          className="inline-flex min-h-[24px] items-center font-mono text-sm font-semibold tracking-tight text-content transition-colors hover:text-accent"
         >
           <span className="text-accent">/</span>
           {settings.ownerName.split(" ")[0].toLowerCase()}

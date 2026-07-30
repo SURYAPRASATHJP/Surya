@@ -84,7 +84,7 @@ export default async function ProjectDetailPage({ params }: Props) {
                   href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-mono text-sm text-accent hover:underline"
+                  className="inline-flex min-h-[24px] items-center font-mono text-sm text-accent hover:underline"
                 >
                   Live demo
                 </a>
@@ -94,7 +94,7 @@ export default async function ProjectDetailPage({ params }: Props) {
                   href={project.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-mono text-sm text-accent hover:underline"
+                  className="inline-flex min-h-[24px] items-center font-mono text-sm text-accent hover:underline"
                 >
                   GitHub
                 </a>
