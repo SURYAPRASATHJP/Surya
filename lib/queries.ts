@@ -1,4 +1,9 @@
-import { groq } from "next-sanity";
+// Import the `groq` tag from its own package, NOT from `next-sanity`.
+// next-sanity re-exports it alongside its client-side surface, and pulling it
+// in here dragged ~60kB of Sanity code into the shared client chunk - every
+// route paid for it, including JS-light pages like /admin and /chat.
+// Measured: shared First Load JS 148 kB -> 88.3 kB. See CLAUDE.md change log.
+import groq from "groq";
 
 import {
   mockCapabilities,
