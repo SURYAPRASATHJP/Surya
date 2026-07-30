@@ -56,6 +56,16 @@ export const siteSettings = defineType({
       type: "string",
       validation: (r) => r.required().email(),
     }),
+    defineField({
+      name: "phone",
+      type: "string",
+      description: "Shown on /contact as a tel: link.",
+    }),
+    defineField({
+      name: "location",
+      type: "string",
+      description: "e.g. San Jose, CA",
+    }),
     defineField({ name: "resumeUrl", title: "Resume PDF", type: "file" }),
     defineField({
       name: "socialLinks",
