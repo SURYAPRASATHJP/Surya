@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PhasePlaceholder } from "@/components/ui/PhasePlaceholder";
-import { getSiteSettings } from "@/lib/queries";
+import { getFaqs, getSiteSettings } from "@/lib/queries";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ContactPage() {
-  const settings = await getSiteSettings();
+  const [settings, faqs] = await Promise.all([getSiteSettings(), getFaqs()]);
   const linkedin = settings.socialLinks?.find(
     (l) => l.platform === "linkedin",
   )?.url;
@@ -22,7 +22,7 @@ export default async function ContactPage() {
         title="Contact"
         description="The form lands in Phase 1. Email works today."
       />
-      <div className="container-page py-12">
+      <div className="container-page space-y-14 py-12">
         <div className="flex flex-wrap gap-4">
           <a
             href={`mailto:${settings.email}`}
@@ -30,6 +30,14 @@ export default async function ContactPage() {
           >
             {settings.email}
           </a>
+          {settings.phone && (
+            <a
+              href={`tel:${settings.phone.replace(/[^+\d]/g, "")}`}
+              className="rounded border border-hairline px-5 py-2.5 font-mono text-sm text-content-muted transition-colors hover:border-accent/30 hover:text-content"
+            >
+              {settings.phone}
+            </a>
+          )}
           {linkedin && (
             <a
               href={linkedin}
@@ -41,6 +49,22 @@ export default async function ContactPage() {
             </a>
           )}
         </div>
+
+        {faqs.length > 0 && (
+          <section>
+            <h2 className="label-mono mb-4">For recruiters</h2>
+            <dl className="space-y-4">
+              {faqs.map((faq) => (
+                <div key={faq._id} className="surface-card p-5">
+                  <dt className="text-base font-semibold">{faq.question}</dt>
+                  <dd className="mt-2 max-w-prose text-sm leading-relaxed text-content-muted">
+                    {faq.answer}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
       </div>
       <PhasePlaceholder phase="Phase 1 — contact form" />
     </>
