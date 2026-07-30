@@ -29,9 +29,16 @@ export default async function ProjectsPage() {
                 href={`/projects/${project.slug}`}
                 className="surface-card block h-full p-5"
               >
-                <p className="label-mono mb-2">
-                  {CATEGORY_LABEL[project.category]}
-                </p>
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <p className="label-mono">
+                    {CATEGORY_LABEL[project.category]}
+                  </p>
+                  {project.isWIP && (
+                    <span className="rounded border border-accent-gold/40 px-1.5 py-0.5 font-mono text-[10px] uppercase text-accent-gold">
+                      WIP
+                    </span>
+                  )}
+                </div>
                 <h2 className="text-base font-semibold">{project.title}</h2>
                 <p className="mt-2 text-sm leading-relaxed text-content-muted">
                   {project.description}
