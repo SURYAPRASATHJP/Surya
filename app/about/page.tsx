@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { PageHeader } from "@/components/ui/PageHeader";
+import { formatTimelineRange } from "@/lib/content";
 import {
   getCertifications,
   getSiteSettings,
@@ -54,8 +55,7 @@ export default async function AboutPage() {
               <li key={entry._id} className="relative">
                 <span className="absolute -left-[1.6875rem] top-2 h-1.5 w-1.5 rounded-full bg-accent" />
                 <p className="font-mono text-xs text-content-faint">
-                  {entry.startDate.slice(0, 7)} –{" "}
-                  {entry.endDate ? entry.endDate.slice(0, 7) : "present"}
+                  {formatTimelineRange(entry) ?? entry.yearLabel ?? "—"}
                 </p>
                 <h3 className="mt-1 text-base font-semibold">{entry.title}</h3>
                 {entry.organization && (
