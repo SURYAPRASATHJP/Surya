@@ -1,21 +1,27 @@
 import { groq } from "next-sanity";
 
 import {
+  mockCapabilities,
   mockCertifications,
+  mockFaqs,
   mockPosts,
   mockProjects,
   mockSiteSettings,
+  mockSkillGroups,
   mockSkills,
   mockTestimonials,
   mockTimeline,
 } from "./mock-data";
 import { getSanityClient } from "./sanity.client";
 import type {
+  Capability,
   Certification,
+  Faq,
   Post,
   Project,
   SiteSettings,
   Skill,
+  SkillGroup,
   Testimonial,
   TimelineEntry,
 } from "./types";
@@ -88,6 +94,8 @@ export const siteSettingsQuery = groq`
     currentlyWorkingOn,
     bio,
     email,
+    phone,
+    location,
     "resumeUrl": resumeUrl.asset->url,
     socialLinks,
     seoDescription,
@@ -114,9 +122,31 @@ export const certificationsQuery = groq`
   }
 `;
 
+export const capabilitiesQuery = groq`
+  *[_type == "capability"] | order(num asc) {
+    _id, num, title, description
+  }
+`;
+
+export const skillGroupsQuery = groq`
+  *[_type == "skillGroup"] | order(num asc) {
+    _id, num, title, items
+  }
+`;
+
+export const faqsQuery = groq`
+  *[_type == "faq"] | order(order asc) {
+    _id, question, answer, order
+  }
+`;
+
+/**
+ * Ordered by `order`, not by date: the "Now" and "Next" entries have no
+ * startDate, so a date sort would drop them to one end of the list.
+ */
 export const timelineQuery = groq`
-  *[_type == "timelineEntry"] | order(startDate desc) {
-    _id, title, organization, type, startDate, endDate, description
+  *[_type == "timelineEntry"] | order(order asc) {
+    _id, title, organization, type, order, yearLabel, startDate, endDate, description
   }
 `;
 
@@ -135,6 +165,12 @@ const byRatingDesc = (a: Project, b: Project) =>
 
 const byPublishedDesc = (a: Post, b: Post) =>
   b.publishedAt.localeCompare(a.publishedAt);
+
+const byNumAsc = (a: { num: string }, b: { num: string }) =>
+  a.num.localeCompare(b.num);
+
+const byOrderAsc = (a: { order: number }, b: { order: number }) =>
+  a.order - b.order;
 
 async function fetchOrMock<T>(
   query: string,
@@ -156,7 +192,10 @@ export const getSiteSettings = () =>
   fetchOrMock<SiteSettings>(siteSettingsQuery, mockSiteSettings);
 
 export const getAllProjects = () =>
-  fetchOrMock<Project[]>(allProjectsQuery, [...mockProjects].sort(byRatingDesc));
+  fetchOrMock<Project[]>(
+    allProjectsQuery,
+    [...mockProjects].sort(byRatingDesc),
+  );
 
 export const getFeaturedProjects = () =>
   fetchOrMock<Project[]>(
@@ -196,10 +235,29 @@ export const getPostSlugs = () =>
 export const getTestimonials = () =>
   fetchOrMock<Testimonial[]>(testimonialsQuery, mockTestimonials);
 
+/** @deprecated Superseded by getSkillGroups. Kept for the legacy /about list. */
 export const getSkills = () => fetchOrMock<Skill[]>(skillsQuery, mockSkills);
+
+export const getSkillGroups = () =>
+  fetchOrMock<SkillGroup[]>(
+    skillGroupsQuery,
+    [...mockSkillGroups].sort(byNumAsc),
+  );
+
+export const getCapabilities = () =>
+  fetchOrMock<Capability[]>(
+    capabilitiesQuery,
+    [...mockCapabilities].sort(byNumAsc),
+  );
+
+export const getFaqs = () =>
+  fetchOrMock<Faq[]>(faqsQuery, [...mockFaqs].sort(byOrderAsc));
 
 export const getCertifications = () =>
   fetchOrMock<Certification[]>(certificationsQuery, mockCertifications);
 
 export const getTimeline = () =>
-  fetchOrMock<TimelineEntry[]>(timelineQuery, mockTimeline);
+  fetchOrMock<TimelineEntry[]>(
+    timelineQuery,
+    [...mockTimeline].sort(byOrderAsc),
+  );
