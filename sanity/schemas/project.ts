@@ -20,9 +20,9 @@ export const project = defineType({
       name: "description",
       title: "Short description",
       type: "text",
-      rows: 3,
-      description: "One or two sentences. Shown on project cards.",
-      validation: (r) => r.required().max(280),
+      rows: 4,
+      description: "One to three sentences. Shown on project cards.",
+      validation: (r) => r.required().max(420),
     }),
     defineField({
       name: "detailedDescription",
