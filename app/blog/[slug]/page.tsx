@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { JsonLd } from "@/components/seo/JsonLd";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { getPostBySlug, getPostSlugs } from "@/lib/queries";
+import { getPostBySlug, getPostSlugs, getSiteSettings } from "@/lib/queries";
+import { buildBlogPostingSchema } from "@/lib/seo";
 
 interface Props {
   params: { slug: string };
@@ -16,16 +18,39 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await getPostBySlug(params.slug);
   if (!post) return { title: "Post not found" };
-  return { title: post.title, description: post.excerpt };
+
+  const url = `/blog/${post.slug}`;
+  return {
+    title: post.title,
+    description: post.excerpt,
+    alternates: { canonical: url },
+    openGraph: {
+      title: post.title,
+      description: post.excerpt,
+      url,
+      type: "article",
+      publishedTime: post.publishedAt,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description: post.excerpt,
+    },
+  };
 }
 
 // Portable Text rendering lands in Phase 2.
 export default async function PostPage({ params }: Props) {
-  const post = await getPostBySlug(params.slug);
+  const [post, settings] = await Promise.all([
+    getPostBySlug(params.slug),
+    getSiteSettings(),
+  ]);
   if (!post) notFound();
 
   return (
     <>
+      <JsonLd schema={buildBlogPostingSchema(post, settings)} />
+
       <PageHeader
         eyebrow={new Date(post.publishedAt).toLocaleDateString("en-GB", {
           year: "numeric",

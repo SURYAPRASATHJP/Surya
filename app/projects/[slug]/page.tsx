@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { JsonLd } from "@/components/seo/JsonLd";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { getProjectBySlug, getProjectSlugs } from "@/lib/queries";
+import {
+  getProjectBySlug,
+  getProjectSlugs,
+  getSiteSettings,
+} from "@/lib/queries";
+import { buildCreativeWorkSchema } from "@/lib/seo";
 import { CATEGORY_LABEL } from "@/lib/types";
 
 interface Props {
@@ -17,15 +23,39 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = await getProjectBySlug(params.slug);
   if (!project) return { title: "Project not found" };
-  return { title: project.title, description: project.description };
+
+  const url = `/projects/${project.slug}`;
+  return {
+    title: project.title,
+    description: project.description,
+    alternates: { canonical: url },
+    openGraph: {
+      title: project.title,
+      description: project.description,
+      url,
+      type: "article",
+      publishedTime: project.publishedAt,
+      tags: project.techStack,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: project.title,
+      description: project.description,
+    },
+  };
 }
 
 export default async function ProjectDetailPage({ params }: Props) {
-  const project = await getProjectBySlug(params.slug);
+  const [project, settings] = await Promise.all([
+    getProjectBySlug(params.slug),
+    getSiteSettings(),
+  ]);
   if (!project) notFound();
 
   return (
     <>
+      <JsonLd schema={buildCreativeWorkSchema(project, settings)} />
+
       <PageHeader
         eyebrow={CATEGORY_LABEL[project.category]}
         title={project.title}
