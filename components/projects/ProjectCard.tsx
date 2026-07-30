@@ -43,7 +43,10 @@ export function ProjectCard({ project, view }: ProjectCardProps) {
             </span>
           )}
         </div>
-        <h2 className="text-base font-semibold">{project.title}</h2>
+        {/* h3, not h2: each card sits inside a section already headed by an
+            h2 ("Featured" / "All projects"), so h2 here would skip a level
+            and break the heading outline for screen-reader users. */}
+        <h3 className="text-base font-semibold">{project.title}</h3>
         <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-content-muted">
           {project.description}
         </p>
