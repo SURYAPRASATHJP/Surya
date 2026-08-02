@@ -171,7 +171,7 @@ describe("getTimeline", () => {
     ]);
     const intern = timeline.find((e) => e.organization === "ByteForza Inc.");
     expect(intern?.type).toBe("job");
-    expect(formatTimelineRange(intern!)).toBe("2023-06 – 2023-07");
+    expect(formatTimelineRange(intern!)).toBe("2023-06 - 2023-07");
   });
 });
 
@@ -182,7 +182,7 @@ describe("content helpers", () => {
     expect(formatTimelineRange(undated!)).toBeNull();
 
     const masters = timeline.find((e) => e.title === "MS, Computer Science");
-    expect(formatTimelineRange(masters!)).toBe("2024-08 – 2026-05");
+    expect(formatTimelineRange(masters!)).toBe("2024-08 - 2026-05");
   });
 
   it("marks an open-ended dated entry as present", () => {
@@ -194,7 +194,7 @@ describe("content helpers", () => {
         order: 99,
         startDate: "2026-01-01",
       }),
-    ).toBe("2026-01 – present");
+    ).toBe("2026-01 - present");
   });
 
   it("reads paragraphs out of the bio's portable text", async () => {
