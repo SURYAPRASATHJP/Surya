@@ -50,7 +50,10 @@ const projectFields = groq`
   isFeatured,
   isWIP,
   isAutoImported,
-  publishedAt
+  publishedAt,
+  outcome,
+  evaluationMetrics,
+  lessonsLearned
 `;
 
 const postFields = groq`
@@ -104,7 +107,9 @@ export const siteSettingsQuery = groq`
     "resumeUrl": resumeUrl.asset->url,
     socialLinks,
     seoDescription,
-    "ogImage": ogImage{ "url": asset->url }
+    "ogImage": ogImage{ "url": asset->url },
+    proofPoints,
+    lookingFor
   }
 `;
 
