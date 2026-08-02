@@ -21,13 +21,13 @@ export function ProjectGrid({ projects, view, ariaLabel }: ProjectGridProps) {
   const layoutClasses =
     view === "list"
       ? "flex flex-col gap-3"
-      : "grid gap-4 sm:grid-cols-2 lg:grid-cols-3";
+      : "grid gap-4 md:grid-cols-2 lg:grid-cols-3";
 
   return (
     <ul className={layoutClasses} aria-label={ariaLabel}>
       {projects.map((project) => (
         <li key={project._id}>
-          <ProjectCard project={project} view={view} />
+          <ProjectCard project={project} />
         </li>
       ))}
     </ul>

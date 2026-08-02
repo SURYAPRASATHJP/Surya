@@ -1,11 +1,10 @@
 import Link from "next/link";
 
+import { isGitHubProfileRoot } from "@/lib/content";
 import { CATEGORY_LABEL, type Project } from "@/lib/types";
-import type { ViewMode } from "@/lib/project-filters";
 
 interface ProjectCardProps {
   project: Project;
-  view: ViewMode;
 }
 
 /**
@@ -15,53 +14,70 @@ interface ProjectCardProps {
  *    it open natively - no custom JS, no custom aria-expanded bookkeeping.
  *  - Screen readers announce it as a native "button, collapsed/expanded"
  *    control, which is more reliable than a hand-rolled aria-expanded div.
- *  - `.project-card-expanded` is additionally revealed on `:hover` and
- *    `:focus-within` (see globals.css) so a mouse user gets an instant
- *    preview without needing to click - but that CSS reveal is a bonus on
- *    top of, not a replacement for, the native open/close toggle. Tapping
- *    the summary on a touch device (no hover) still opens it for good.
+ *  - `.project-card-expanded` is additionally revealed on `:hover` and on
+ *    keyboard focus (see globals.css) as an absolutely positioned peek that
+ *    costs the grid row no height, floating over whatever sits below the
+ *    card instead. The peek shows the same content as the open state; only
+ *    the chevron's rotation tells them apart. The `[open]` state is the real
+ *    one: it rejoins the flow and works with JavaScript disabled.
  *  - The summary itself is never an <a>. The expanded panel's links
  *    (project detail, live demo, GitHub) are its siblings inside <details>,
  *    so no <a> ever nests inside another <a>.
  */
-export function ProjectCard({ project, view }: ProjectCardProps) {
-  const isList = view === "list";
-  const previewTechStack = project.techStack.slice(0, 4);
+export function ProjectCard({ project }: ProjectCardProps) {
+  const metrics = project.evaluationMetrics ?? [];
+  const hasRepoLink = Boolean(
+    project.githubUrl && !isGitHubProfileRoot(project.githubUrl),
+  );
 
   return (
-    <details
-      className={`project-card surface-card group h-full ${
-        isList ? "sm:flex sm:flex-col" : ""
-      }`}
-    >
+    <details className="project-card surface-card group h-full">
       <summary className="project-card-summary cursor-pointer p-5 outline-none">
-        <div className="mb-2 flex items-center justify-between gap-2">
+        <div className="mb-3 flex items-center justify-between gap-2">
           <p className="label-mono">{CATEGORY_LABEL[project.category]}</p>
-          {project.isWIP && (
-            <span className="rounded border border-accent-gold/40 px-1.5 py-0.5 font-mono text-[10px] uppercase text-accent-gold">
-              WIP
-            </span>
-          )}
+          <div className="flex items-center gap-2">
+            {project.isWIP && (
+              <span className="rounded border border-hairline px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-content-faint">
+                WIP
+              </span>
+            )}
+            {/* The affordance, in place of the old "Details ↓" instruction.
+                <summary> already announces its own expanded state. */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 12 12"
+              className="project-card-chevron h-3 w-3 text-content-faint group-hover:text-accent"
+            >
+              <path
+                d="M2.5 4.5 6 8l3.5-3.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </div>
         </div>
         {/* h3, not h2: each card sits inside a section already headed by an
-            h2 ("Featured" / "All projects"), so h2 here would skip a level
-            and break the heading outline for screen-reader users. */}
-        <h3 className="text-base font-semibold">{project.title}</h3>
-        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-content-muted">
+            h2 ("Selected work" / "All projects"), so h2 here would skip a
+            level and break the heading outline for screen-reader users. */}
+        <h3 className="text-subheading">{project.title}</h3>
+        <p className="mt-2 line-clamp-3 text-body-sm text-content-muted">
           {project.description}
         </p>
-        <p className="mt-4 font-mono text-[11px] text-content-faint">
-          {previewTechStack.join(" · ")}
+        {metrics.length > 0 && (
+          <p className="mt-3 font-mono text-micro text-accent-gold">
+            {metrics.map((metric) => `${metric.result} ${metric.method}`).join(" · ")}
+          </p>
+        )}
+        <p className="mt-4 font-mono text-micro text-content-faint">
+          {project.techStack.slice(0, 4).join(" · ")}
         </p>
-        <span className="project-card-hint mt-3 block font-mono text-[11px] text-accent">
-          Details ↓
-        </span>
       </summary>
 
       <div className="project-card-expanded border-t border-hairline p-5 pt-4">
-        <p className="text-sm leading-relaxed text-content-muted">
-          {project.description}
-        </p>
+        <p className="text-body-sm text-content-muted">{project.description}</p>
         <ul className="mt-3 flex flex-wrap gap-2">
           {project.techStack.map((tech) => (
             <li key={tech} className="tag-pill">
@@ -69,12 +85,12 @@ export function ProjectCard({ project, view }: ProjectCardProps) {
             </li>
           ))}
         </ul>
-        <div className="mt-4 flex flex-wrap gap-4">
+        <div className="project-card-actions mt-4 flex flex-wrap gap-4">
           <Link
             href={`/projects/${project.slug}`}
             className="inline-flex min-h-[24px] items-center font-mono text-sm text-accent hover:underline"
           >
-            View project
+            Read the case study
           </Link>
           {project.liveUrl && (
             <a
@@ -86,7 +102,7 @@ export function ProjectCard({ project, view }: ProjectCardProps) {
               Live demo
             </a>
           )}
-          {project.githubUrl && (
+          {hasRepoLink && (
             <a
               href={project.githubUrl}
               target="_blank"
