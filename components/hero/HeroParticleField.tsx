@@ -22,7 +22,27 @@ const FIELD_DEPTH = 6;
 const ROTATION_SPEED_Y = 0.000025; // radians / ms - a full turn takes ~4 minutes
 const ROTATION_SPEED_X = 0.000009;
 const MAX_PIXEL_RATIO = 2;
-const ACCENT_COLOR = 0x00d9ff;
+
+/**
+ * The field's whole job is to make black feel deep - it has no job on a
+ * white background, so it doesn't render at all in light mode rather than
+ * trying to look good there. That also sidesteps the "what colour on white"
+ * question entirely: the scene only ever exists in dark, so reading
+ * `--accent` at setup time always resolves to the dark value.
+ *
+ * Colour comes from the CSS custom property rather than a literal so it
+ * can't drift from globals.css - Three.js can't consume a CSS var directly,
+ * but it can read the resolved value off the DOM.
+ */
+function readAccentColor(): Color {
+  const channels = getComputedStyle(document.documentElement)
+    .getPropertyValue("--accent")
+    .trim()
+    .split(/\s+/)
+    .map(Number);
+  const [r, g, b] = channels;
+  return new Color(r / 255, g / 255, b / 255);
+}
 
 /**
  * Imperative Three.js scene. Deliberately NOT built on react-three-fiber
@@ -39,6 +59,9 @@ export default function HeroParticleField() {
     const reduceMotionQuery = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     );
+    // Fallback path only: once the theme toggle sets data-theme explicitly,
+    // the MutationObserver below is what actually reacts to it.
+    const prefersLightQuery = window.matchMedia("(prefers-color-scheme: light)");
 
     let canvas: HTMLCanvasElement | null = null;
     let renderer: WebGLRenderer | null = null;
@@ -53,6 +76,20 @@ export default function HeroParticleField() {
     let isIntersecting = false;
     let isTabVisible = document.visibilityState === "visible";
     let active = false; // whether a scene is currently mounted
+
+    // Mirrors the resolved-theme logic in globals.css: an explicit
+    // data-theme attribute wins, and its absence falls back to the OS
+    // preference.
+    function isLightTheme() {
+      const attr = document.documentElement.getAttribute("data-theme");
+      if (attr === "dark") return false;
+      if (attr === "light") return true;
+      return prefersLightQuery.matches;
+    }
+
+    function sceneAllowed() {
+      return !reduceMotionQuery.matches && !isLightTheme();
+    }
 
     function stopLoop() {
       if (rafId !== null) {
@@ -154,9 +191,9 @@ export default function HeroParticleField() {
     function setupScene() {
       if (active || !container) return;
 
-      // Check the media query BEFORE creating the renderer and bail out
-      // entirely - not "render then pause".
-      if (reduceMotionQuery.matches) return;
+      // Check reduced-motion and theme BEFORE creating the renderer and bail
+      // out entirely - not "render then pause".
+      if (!sceneAllowed()) return;
 
       try {
         const width = container.clientWidth || 1;
@@ -197,7 +234,7 @@ export default function HeroParticleField() {
         geometry.setAttribute("position", new BufferAttribute(positions, 3));
 
         material = new PointsMaterial({
-          color: new Color(ACCENT_COLOR),
+          color: readAccentColor(),
           size: 0.028,
           sizeAttenuation: true,
           transparent: true,
@@ -244,22 +281,32 @@ export default function HeroParticleField() {
       }
     }
 
-    function handleReduceMotionChange() {
-      if (reduceMotionQuery.matches) {
-        teardownScene();
-      } else {
+    // Same reconciliation for both triggers: reduced-motion changing mid
+    // session and the theme toggle flipping data-theme both just mean
+    // "re-check whether the scene should exist right now".
+    function syncSceneToEnvironment() {
+      if (sceneAllowed()) {
         setupScene();
+      } else {
+        teardownScene();
       }
     }
 
     setupScene();
-    reduceMotionQuery.addEventListener("change", handleReduceMotionChange);
+    reduceMotionQuery.addEventListener("change", syncSceneToEnvironment);
+    prefersLightQuery.addEventListener("change", syncSceneToEnvironment);
+
+    // The header's theme toggle flips data-theme on <html> directly; this is
+    // the path that actually fires on a runtime switch, not just on load.
+    const themeObserver = new MutationObserver(syncSceneToEnvironment);
+    themeObserver.observe(document.documentElement, {
+      attributeFilter: ["data-theme"],
+    });
 
     return () => {
-      reduceMotionQuery.removeEventListener(
-        "change",
-        handleReduceMotionChange,
-      );
+      reduceMotionQuery.removeEventListener("change", syncSceneToEnvironment);
+      prefersLightQuery.removeEventListener("change", syncSceneToEnvironment);
+      themeObserver.disconnect();
       teardownScene();
     };
   }, []);
