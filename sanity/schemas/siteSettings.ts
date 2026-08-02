@@ -88,6 +88,73 @@ export const siteSettings = defineType({
       ],
     }),
     defineField({
+      name: "proofPoints",
+      title: "Proof line",
+      type: "array",
+      description:
+        "The row of numbers under the hero. Four is the design maximum. Every value must be a fact stated somewhere else on the site.",
+      validation: (r) => r.max(4),
+      of: [
+        {
+          type: "object",
+          fields: [
+            defineField({
+              name: "value",
+              type: "string",
+              description: "e.g. 0.99",
+              validation: (r) => r.required(),
+            }),
+            defineField({
+              name: "label",
+              type: "string",
+              description: "e.g. Macro-F1. Rendered uppercase.",
+              validation: (r) => r.required().max(24),
+            }),
+          ],
+          preview: { select: { title: "value", subtitle: "label" } },
+        },
+      ],
+    }),
+    defineField({
+      name: "lookingFor",
+      title: "What I'm looking for",
+      type: "object",
+      description:
+        "Leave every field empty until the wording is exact - the block is hidden entirely rather than shown with a guess. A wrong work-authorization claim costs more than an absent one.",
+      options: { collapsible: true, collapsed: true },
+      // The first three are required *within* the object, which Sanity only
+      // validates once the object exists. Untouched, the block ships absent;
+      // touched, it can't ship half-answered.
+      fields: [
+        defineField({
+          name: "role",
+          type: "string",
+          description: "e.g. GenAI / ML Engineer",
+          validation: (r) => r.required(),
+        }),
+        defineField({
+          name: "location",
+          type: "string",
+          description: "e.g. Bay Area or remote (US)",
+          validation: (r) => r.required(),
+        }),
+        defineField({
+          name: "startDate",
+          title: "Earliest start",
+          type: "string",
+          description:
+            "Shown verbatim, not formatted. e.g. May 2026, or Immediately.",
+          validation: (r) => r.required(),
+        }),
+        defineField({
+          name: "workAuthorization",
+          type: "string",
+          description:
+            "The owner's exact words, e.g. F-1 STEM OPT, sponsorship needed from 2029.",
+        }),
+      ],
+    }),
+    defineField({
       name: "seoDescription",
       title: "Default SEO description",
       type: "text",
