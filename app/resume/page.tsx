@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { PageHeader } from "@/components/ui/PageHeader";
 import { buildRouteMetadata } from "@/lib/seo";
@@ -23,19 +24,51 @@ export default async function ResumePage() {
   return (
     <>
       <PageHeader eyebrow="Document" title="Resume" />
-      <div className="container-page py-12">
+      <div className="container-page section">
         {settings.resumeUrl ? (
-          <a
-            href={settings.resumeUrl}
-            download
-            className="inline-block rounded border border-accent/40 bg-accent/10 px-5 py-2.5 font-mono text-sm text-accent transition-all hover:bg-accent/20 hover:shadow-glow"
-          >
-            Download PDF
-          </a>
+          <div className="max-w-prose">
+            <a
+              href={settings.resumeUrl}
+              download
+              className="inline-flex min-h-[44px] items-center rounded border border-accent/40 bg-accent/10 px-5 font-mono text-sm text-accent transition-all hover:bg-accent/20 hover:shadow-glow"
+            >
+              Download PDF
+            </a>
+            <p className="mt-4 text-body-sm text-content-muted">
+              The same background - timeline, capabilities and toolbox - is on
+              the{" "}
+              <Link
+                href="/about"
+                className="underline underline-offset-4 hover:text-content"
+              >
+                about page
+              </Link>
+              .
+            </p>
+          </div>
         ) : (
-          <p className="font-mono text-sm text-content-faint">
-            Upload a resume in Sanity Studio to enable the download.
-          </p>
+          <div className="empty-panel max-w-prose">
+            <h2 className="text-subheading text-content-muted">
+              No PDF posted yet.
+            </h2>
+            <p className="mt-3 text-body-sm text-content-faint">
+              The full background - timeline, capabilities and toolbox - is on
+              the{" "}
+              <Link
+                href="/about"
+                className="text-content-muted underline underline-offset-4 hover:text-content"
+              >
+                about page
+              </Link>
+              . Reach out directly for a copy.
+            </p>
+            <a
+              href={`mailto:${settings.email}?subject=Resume request`}
+              className="mt-6 inline-flex min-h-[44px] items-center rounded border border-accent/40 bg-accent/10 px-5 font-mono text-sm text-accent transition-all hover:bg-accent/20 hover:shadow-glow"
+            >
+              Email for a copy
+            </a>
+          </div>
         )}
       </div>
     </>
