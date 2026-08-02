@@ -3,16 +3,24 @@ import { Suspense } from "react";
 
 import { ProjectControls } from "@/components/projects/ProjectControls";
 import { ProjectGrid } from "@/components/projects/ProjectGrid";
+import { ProjectsEmptyState } from "@/components/projects/ProjectsEmptyState";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { buildRouteMetadata } from "@/lib/seo";
 import {
   applyProjectFilters,
+  DEFAULT_SORT,
+  DEFAULT_VIEW,
   getAvailableCategories,
   parseProjectSearchParams,
+  PROJECT_PARAM_KEYS,
   type RawSearchParams,
 } from "@/lib/project-filters";
 import { getAllProjects, getSiteSettings } from "@/lib/queries";
 
+// No `export const revalidate` here either: this route reads `searchParams`,
+// so it renders per request and has no ISR period to configure. The repo
+// list's hourly cache lives on its fetch in lib/github.ts, and the data cache
+// applies just the same inside a request-rendered page.
 const TITLE = "Projects";
 const DESCRIPTION =
   "Retrieval pipelines, ML classifiers, agents and award-winning systems - " +
@@ -29,7 +37,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 interface ProjectsPageProps {
-  searchParams: RawSearchParams;
+  searchParams: Promise<RawSearchParams>;
 }
 
 /**
@@ -45,7 +53,10 @@ export default async function ProjectsPage({
 }: ProjectsPageProps) {
   const projects = await getAllProjects();
   const availableCategories = getAvailableCategories(projects);
-  const params = parseProjectSearchParams(searchParams, availableCategories);
+  const params = parseProjectSearchParams(
+    await searchParams,
+    availableCategories,
+  );
 
   const filteredAndSorted = applyProjectFilters(projects, params);
 
@@ -56,6 +67,20 @@ export default async function ProjectsPage({
   // predictably from one filter/sort pipeline instead of two.
   const featured = filteredAndSorted.filter((project) => project.isFeatured);
   const rest = filteredAndSorted.filter((project) => !project.isFeatured);
+
+  // Drop only the category param so a visitor who filtered into a dead end
+  // lands back on all 7 projects, not on a reset that also loses their
+  // chosen sort/view.
+  const resetParams = new URLSearchParams();
+  if (params.sort !== DEFAULT_SORT) {
+    resetParams.set(PROJECT_PARAM_KEYS.sort, params.sort);
+  }
+  if (params.view !== DEFAULT_VIEW) {
+    resetParams.set(PROJECT_PARAM_KEYS.view, params.view);
+  }
+  const resetHref = resetParams.toString()
+    ? `/projects?${resetParams.toString()}`
+    : "/projects";
 
   return (
     <>
@@ -112,9 +137,10 @@ export default async function ProjectsPage({
                 ariaLabel="All projects"
               />
             ) : featured.length === 0 ? (
-              <p className="text-sm text-content-muted">
-                No projects match this filter yet.
-              </p>
+              <ProjectsEmptyState
+                heading="No projects match this filter yet."
+                resetHref={resetHref}
+              />
             ) : null}
           </section>
         </div>
