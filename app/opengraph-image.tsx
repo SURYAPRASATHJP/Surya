@@ -9,18 +9,22 @@ import { getSiteSettings } from "@/lib/queries";
  *
  * Deliberately uses no custom font: loading JetBrains Mono here would mean a
  * network fetch at render time, and a missing font would fail the whole image.
- * The charcoal/cyan palette is inlined because ImageResponse does not run
- * Tailwind - these values mirror tailwind.config.ts.
+ * Social scrapers get no theme signal, so this is pinned to the dark palette
+ * rather than following the visitor's `data-theme` - there is no visitor.
+ * The hex values are inlined because ImageResponse does not run Tailwind or
+ * read CSS custom properties; this is the one place in the codebase raw hex
+ * is the documented, legitimate choice. They mirror the dark `:root` block
+ * in app/globals.css, not tailwind.config.ts.
  */
 export const alt = "Portfolio";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const BASE = "#1a1a2e";
-const SURFACE = "#16213e";
-const ACCENT = "#00d9ff";
-const TEXT = "#eaeaea";
-const MUTED = "#9ca3af";
+const BASE = "#0A0A0B";
+const SURFACE = "#141416";
+const ACCENT = "#00E5B0";
+const TEXT = "#EDEDEF";
+const MUTED = "#A1A1A8";
 
 export default async function OpengraphImage() {
   const settings = await getSiteSettings();
