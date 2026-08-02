@@ -95,7 +95,7 @@ export function ContactForm() {
       }
 
       setStatus("success");
-      setStatusMessage("Thanks — your message is on its way. I'll reply soon.");
+      setStatusMessage("Thanks - your message is on its way. I'll reply soon.");
       // Only clear the form on confirmed success.
       setValues(INITIAL_STATE);
     } catch {
@@ -128,10 +128,10 @@ export function ContactForm() {
           onChange={(e) => updateField("name", e.target.value)}
           aria-invalid={Boolean(errors.name)}
           aria-describedby={errors.name ? nameErrorId : undefined}
-          className="w-full rounded border border-hairline bg-surface/40 px-4 py-2.5 text-sm text-content outline-none transition-colors focus:border-accent/50"
+          className="w-full rounded border border-line-strong bg-surface/40 px-4 py-2.5 text-sm text-content outline-none transition-colors focus:border-accent/50"
         />
         {errors.name && (
-          <p id={nameErrorId} className="mt-1.5 text-xs text-red-400">
+          <p id={nameErrorId} className="mt-1.5 text-xs text-error">
             {errors.name}
           </p>
         )}
@@ -150,10 +150,10 @@ export function ContactForm() {
           onChange={(e) => updateField("email", e.target.value)}
           aria-invalid={Boolean(errors.email)}
           aria-describedby={errors.email ? emailErrorId : undefined}
-          className="w-full rounded border border-hairline bg-surface/40 px-4 py-2.5 text-sm text-content outline-none transition-colors focus:border-accent/50"
+          className="w-full rounded border border-line-strong bg-surface/40 px-4 py-2.5 text-sm text-content outline-none transition-colors focus:border-accent/50"
         />
         {errors.email && (
-          <p id={emailErrorId} className="mt-1.5 text-xs text-red-400">
+          <p id={emailErrorId} className="mt-1.5 text-xs text-error">
             {errors.email}
           </p>
         )}
@@ -171,10 +171,10 @@ export function ContactForm() {
           onChange={(e) => updateField("message", e.target.value)}
           aria-invalid={Boolean(errors.message)}
           aria-describedby={errors.message ? messageErrorId : undefined}
-          className="w-full resize-y rounded border border-hairline bg-surface/40 px-4 py-2.5 text-sm text-content outline-none transition-colors focus:border-accent/50"
+          className="w-full resize-y rounded border border-line-strong bg-surface/40 px-4 py-2.5 text-sm text-content outline-none transition-colors focus:border-accent/50"
         />
         {errors.message && (
-          <p id={messageErrorId} className="mt-1.5 text-xs text-red-400">
+          <p id={messageErrorId} className="mt-1.5 text-xs text-error">
             {errors.message}
           </p>
         )}
@@ -211,7 +211,7 @@ export function ContactForm() {
         aria-live="polite"
         className={
           status === "error"
-            ? "text-sm text-red-400"
+            ? "text-sm text-error"
             : status === "success"
               ? "text-sm text-accent"
               : "sr-only"
