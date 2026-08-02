@@ -24,11 +24,11 @@ import type {
 export const mockSiteSettings: SiteSettings = {
   ownerName: "Surya Prasath Jayaprakash",
   ownerOneLiner:
-    "GenAI & ML Engineer building production RAG systems — San Jose, CA.",
+    "GenAI & ML Engineer building production RAG systems - San Jose, CA.",
   ownerRole: "GenAI & ML Engineer",
   availabilityStatus: "open",
   currentlyWorkingOn:
-    "3 flagship (production RAG, MLflow ML service, LangGraph agent) + 3 mini (chatbot, analyzer, recommender) — each version-controlled, evaluated, and deployed.",
+    "3 flagship (production RAG, MLflow ML service, LangGraph agent) + 3 mini (chatbot, analyzer, recommender) - each version-controlled, evaluated, and deployed.",
   bio: [
     {
       _type: "block",
@@ -38,7 +38,7 @@ export const mockSiteSettings: SiteSettings = {
         {
           _type: "span",
           _key: "bio-1-0",
-          text: "AI/ML engineer focused on LLMs, RAG, and shipping production GenAI systems. I build end-to-end — retrieval pipelines, evaluation, and deployment — and won the Smart India Hackathon in 2022.",
+          text: "AI/ML engineer focused on LLMs, RAG, and shipping production GenAI systems. I build end-to-end - retrieval pipelines, evaluation, and deployment - and won the Smart India Hackathon in 2022.",
         },
       ],
     },
@@ -50,7 +50,7 @@ export const mockSiteSettings: SiteSettings = {
         {
           _type: "span",
           _key: "bio-2-0",
-          text: "Building production RAG and ML systems — from retrieval pipelines and evaluation to shipped, deployed apps. Master's in CS, University of Tennessee.",
+          text: "Building production RAG and ML systems - from retrieval pipelines and evaluation to shipped, deployed apps. Master's in CS, University of Tennessee.",
         },
       ],
     },
@@ -65,15 +65,42 @@ export const mockSiteSettings: SiteSettings = {
       url: "https://www.linkedin.com/in/surya-prasath-jayaprakash-1a4031270/",
     },
   ],
+  // Each of these is already stated elsewhere in this file: seven entries in
+  // mockProjects, the classifier's macro-F1, the SIH win, the MS. Labels are
+  // sentence case because .label-mono uppercases them.
+  proofPoints: [
+    { value: "7", label: "Projects" },
+    { value: "0.99", label: "Macro-F1" },
+    { value: "2022", label: "SIH winner" },
+    { value: "MS CS", label: "UT Knoxville" },
+  ],
+  // lookingFor is deliberately absent. Role, location, start date and work
+  // authorization are owner-supplied facts; guessing at a visa status is worse
+  // than showing nothing, and the block renders nothing while this is undefined.
   seoDescription:
-    "GenAI & ML Engineer building production RAG and ML systems — retrieval pipelines, evaluation, and deployment. San Jose, CA.",
+    "GenAI & ML Engineer building production RAG and ML systems - retrieval pipelines, evaluation, and deployment. San Jose, CA.",
 };
 
 /**
- * `rating` reproduces the reference's 01–07 ordering, highest first, because
+ * `rating` reproduces the reference's 01-07 ordering, highest first, because
  * /projects sorts on it. The two badged entries ("Flagship", "SIH 2022
  * Winner") are the featured pair. The three 2026 bootcamp builds are the
  * in-progress ones named in the "Shipping 6 portfolio builds" milestone.
+ *
+ * Only the resume classifier carries `evaluationMetrics`, and that is not an
+ * oversight. A metric may only restate a number the project's own copy already
+ * states, so the three isWIP builds are out by definition, and of the rest only
+ * this one has ever been measured - "512/64" and "top-20 to 5" are chunking and
+ * reranking parameters, and a hackathon win is an award, not a measurement.
+ * `outcome` and `lessonsLearned` stay undefined everywhere: owner-authored.
+ *
+ * `githubUrl` is identical across all seven entries: the owner's profile root,
+ * not a repository. Per-project repo URLs are owner-supplied content that
+ * doesn't exist yet - do not derive one from the slug. Renderers should treat
+ * a profile-root `githubUrl` as "no repo link" via `isGitHubProfileRoot`
+ * (lib/content.ts), not print it as a source link. Once real per-repo URLs
+ * land here, that predicate starts returning false for them with no further
+ * code change.
  */
 export const mockProjects: Project[] = [
   {
@@ -81,7 +108,7 @@ export const mockProjects: Project[] = [
     title: "RAG-Powered Document Intelligence",
     slug: "rag-powered-document-intelligence",
     description:
-      "End-to-end RAG: chunks docs (512/64), embeds locally, retrieves from FAISS, reranks top-20 to 5 with a cross-encoder. Gemini answers with inline numbered citations backed by chunk/source/page metadata in SQLite — every answer auditable, validated with a RAGAS-style faithfulness + relevancy module.",
+      "End-to-end RAG: chunks docs (512/64), embeds locally, retrieves from FAISS, reranks top-20 to 5 with a cross-encoder. Gemini answers with inline numbered citations backed by chunk/source/page metadata in SQLite - every answer auditable, validated with a RAGAS-style faithfulness + relevancy module.",
     techStack: ["LangChain", "FAISS", "Gemini", "RAGAS"],
     category: "ai",
     screenshots: [],
@@ -107,13 +134,17 @@ export const mockProjects: Project[] = [
     isWIP: false,
     isAutoImported: false,
     publishedAt: "2026-06-01T00:00:00Z",
+    evaluationMetrics: [
+      { method: "Macro-F1 over 25 job categories", result: "0.99" },
+      { method: "Accuracy over 25 job categories", result: "99.5%" },
+    ],
   },
   {
     _id: "project-boat-overturn-risk-detection",
     title: "Boat-Overturn Risk Detection",
     slug: "boat-overturn-risk-detection",
     description:
-      "Won Smart India Hackathon 2022 with a maritime-safety solution. Trained a Python/NumPy predictive model for real-time overturn risk and built a Flutter + MongoDB dashboard for continuous monitoring and early-warning alerts — leading full-stack architecture and UI/UX.",
+      "Won Smart India Hackathon 2022 with a maritime-safety solution. Trained a Python/NumPy predictive model for real-time overturn risk and built a Flutter + MongoDB dashboard for continuous monitoring and early-warning alerts - leading full-stack architecture and UI/UX.",
     techStack: ["Python", "NumPy", "Flutter", "Arduino"],
     category: "ai",
     screenshots: [],
@@ -126,7 +157,7 @@ export const mockProjects: Project[] = [
   },
   {
     _id: "project-gamertag-forge",
-    title: "GamerTag Forge — Rainbow Tables",
+    title: "GamerTag Forge - Rainbow Tables",
     slug: "gamertag-forge-rainbow-tables",
     description:
       "A tool applying contextual text-generation rules to produce domain-specific passphrase candidates for authorized security assessments. Rule-based transformations (leetspeak, suffix augmentation) generate tens of millions of variants; analyzed time-to-crack metrics to inform risk modeling.",
@@ -145,7 +176,7 @@ export const mockProjects: Project[] = [
     title: "Smart Document Q&A (RAG)",
     slug: "smart-document-qa-rag",
     description:
-      "Production RAG service that ingests PDFs/docs, indexes into ChromaDB, retrieves with hybrid search plus cross-encoder reranking, and answers with citations — latency- and cost-tuned, served behind FastAPI with a Streamlit UI.",
+      "Production RAG service that ingests PDFs/docs, indexes into ChromaDB, retrieves with hybrid search plus cross-encoder reranking, and answers with citations - latency- and cost-tuned, served behind FastAPI with a Streamlit UI.",
     techStack: ["ChromaDB", "Hybrid Search", "FastAPI", "Rerank"],
     category: "ai",
     screenshots: [],
@@ -160,7 +191,7 @@ export const mockProjects: Project[] = [
     title: "ML Predictor Service",
     slug: "ml-predictor-service",
     description:
-      "End-to-end ML service — a trained, evaluated model tracked with MLflow, served as a containerized FastAPI endpoint, with data validation and production drift monitoring.",
+      "End-to-end ML service - a trained, evaluated model tracked with MLflow, served as a containerized FastAPI endpoint, with data validation and production drift monitoring.",
     techStack: ["scikit-learn", "MLflow", "FastAPI", "Docker"],
     category: "ai",
     screenshots: [],
@@ -359,7 +390,7 @@ export const mockFaqs: Faq[] = [
     _id: "faq-1",
     question: "What roles am I targeting?",
     answer:
-      "GenAI / ML Engineer roles — building RAG systems, ML pipelines, and LLM-powered products.",
+      "GenAI / ML Engineer roles - building RAG systems, ML pipelines, and LLM-powered products.",
     order: 1,
   },
   {
@@ -372,14 +403,14 @@ export const mockFaqs: Faq[] = [
   {
     _id: "faq-3",
     question: "Am I open to relocation?",
-    answer: "Yes — open to relocation.",
+    answer: "Yes - open to relocation.",
     order: 3,
   },
   {
     _id: "faq-4",
     question: "What makes my work different?",
     answer:
-      "Evaluation-first discipline and responsible-AI practices — guardrails, red-teaming, and EU AI Act risk assessment, rare in junior portfolios.",
+      "Evaluation-first discipline and responsible-AI practices - guardrails, red-teaming, and EU AI Act risk assessment, rare in junior portfolios.",
     order: 4,
   },
 ];
@@ -398,7 +429,7 @@ export const mockTimeline: TimelineEntry[] = [
     order: 1,
     yearLabel: "'20",
     description:
-      "Began my BE in Computer Science Engineering at Sri Ramakrishna Engineering College, Coimbatore — where I first started building.",
+      "Began my BE in Computer Science Engineering at Sri Ramakrishna Engineering College, Coimbatore - where I first started building.",
   },
   {
     _id: "timeline-02-bachelors",
@@ -410,7 +441,7 @@ export const mockTimeline: TimelineEntry[] = [
     startDate: "2020-08-01",
     endDate: "2024-05-01",
     description:
-      "Smart India Hackathon Winner (2022).\nSymposium Organizer, 2022–2023.",
+      "Smart India Hackathon Winner (2022).\nSymposium Organizer, 2022-2023.",
   },
   {
     _id: "timeline-03-sih-winner",
@@ -419,7 +450,7 @@ export const mockTimeline: TimelineEntry[] = [
     order: 3,
     yearLabel: "'22",
     description:
-      "Built a maritime-safety solution — a Flutter + Arduino + NumPy risk model for real-time boat-overturn detection — and won nationally, beating teams from across the country.",
+      "Built a maritime-safety solution - a Flutter + Arduino + NumPy risk model for real-time boat-overturn detection - and won nationally, beating teams from across the country.",
   },
   {
     _id: "timeline-04-byteforza",
@@ -461,7 +492,7 @@ export const mockTimeline: TimelineEntry[] = [
     order: 7,
     yearLabel: "'25",
     description:
-      "A rule-based security text-generation tool for authorized assessments — applying language-modeling principles to adversarial text generation and time-to-crack risk modeling.",
+      "A rule-based security text-generation tool for authorized assessments - applying language-modeling principles to adversarial text generation and time-to-crack risk modeling.",
   },
   {
     _id: "timeline-08-shipped",
@@ -488,7 +519,7 @@ export const mockTimeline: TimelineEntry[] = [
     order: 10,
     yearLabel: "Now",
     description:
-      "3 flagship (production RAG, MLflow ML service, LangGraph agent) + 3 mini (chatbot, analyzer, recommender) — each version-controlled, evaluated, and deployed.",
+      "3 flagship (production RAG, MLflow ML service, LangGraph agent) + 3 mini (chatbot, analyzer, recommender) - each version-controlled, evaluated, and deployed.",
   },
   {
     _id: "timeline-11-capstone",
@@ -502,31 +533,12 @@ export const mockTimeline: TimelineEntry[] = [
 ];
 
 /**
- * The reference has no blog content, so these stay as the Phase 0 placeholders
- * until /blog is wired to Sanity and the RSS feeds in Phase 2.
+ * The reference has no real blog content, and the owner hasn't written any
+ * posts yet - this stays empty until /blog is wired to Sanity and the RSS
+ * feeds in Phase 2. Do not add placeholder posts here; an empty blog is
+ * honest, invented posts attributed to the owner are not.
  */
-export const mockPosts: Post[] = [
-  {
-    _id: "mock-post-1",
-    title: "Why your RAG chatbot keeps making things up",
-    slug: "rag-hallucination",
-    excerpt:
-      "Similarity thresholds are the guardrail most people skip, and it is the one that matters.",
-    publishedAt: "2026-06-14T00:00:00Z",
-    isExternal: false,
-  },
-  {
-    _id: "mock-post-2",
-    title: "Shipping is a design decision",
-    slug: "shipping-is-design",
-    excerpt:
-      "The version you ship teaches you more than the version you polish for another month.",
-    publishedAt: "2026-03-01T00:00:00Z",
-    isExternal: true,
-    externalUrl: "https://medium.com/",
-    externalSource: "Medium",
-  },
-];
+export const mockPosts: Post[] = [];
 
 /** No source content in the reference for either of these. */
 export const mockTestimonials: Testimonial[] = [];

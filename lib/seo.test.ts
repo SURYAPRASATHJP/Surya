@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
 
-import { getAllPosts, getAllProjects, getSiteSettings } from "./queries";
+import { getAllProjects, getSiteSettings } from "./queries";
 import {
   absoluteUrl,
   buildBlogPostingSchema,
@@ -11,6 +11,7 @@ import {
   buildPersonSchema,
   buildWebSiteSchema,
 } from "./seo";
+import type { Post } from "./types";
 
 describe("absoluteUrl", () => {
   it("builds absolute URLs and tolerates a missing leading slash", () => {
@@ -77,11 +78,17 @@ describe("CreativeWork schema", () => {
 
 describe("BlogPosting schema", () => {
   it("describes a post with a published date and author", async () => {
-    const [settings, posts] = await Promise.all([
-      getSiteSettings(),
-      getAllPosts(),
-    ]);
-    const post = posts[0];
+    const settings = await getSiteSettings();
+    // The blog has no posts yet, so this schema-builder test uses a
+    // synthetic fixture rather than depending on real content existing.
+    const post: Post = {
+      _id: "test-post",
+      title: "Test post",
+      slug: "test-post",
+      excerpt: "A test post excerpt.",
+      publishedAt: "2026-01-01T00:00:00Z",
+      isExternal: false,
+    };
     const schema = buildBlogPostingSchema(post, settings);
 
     expect(schema["@type"]).toBe("BlogPosting");
