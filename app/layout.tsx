@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
+import Script from "next/script";
 
 import { Umami } from "@/components/analytics/Umami";
 import { Footer } from "@/components/layout/Footer";
@@ -53,8 +54,35 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${mono.variable} ${sans.variable}`}>
+    <html
+      lang="en"
+      className={`${mono.variable} ${sans.variable}`}
+      suppressHydrationWarning
+    >
+      {/* The theme script sets data-theme before hydration, causing a mismatch with
+          server-rendered markup that lacks it. suppressHydrationWarning prevents
+          React from warning about this intentional attribute mutation. */}
       <body className="flex min-h-screen flex-col">
+        {/*
+         * Copied verbatim from the THEME CONTRACT comment in app/globals.css -
+         * do not rewrite it there or here, the two must stay identical.
+         * beforeInteractive makes Next inject this into the initial HTML and
+         * run it before hydration, so <html> already carries the right
+         * data-theme by the time anything paints.
+         */}
+        <Script id="theme-init" strategy="beforeInteractive">
+          {`
+            (function () {
+              try {
+                var saved = localStorage.getItem("theme");
+                document.documentElement.dataset.theme =
+                  saved === "light" || saved === "dark"
+                    ? saved
+                    : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+              } catch (e) {}
+            })();
+          `}
+        </Script>
         <Header />
         <main className="flex-1">{children}</main>
         <Footer />
