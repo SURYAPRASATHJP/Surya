@@ -36,6 +36,20 @@ yarn-error.log*
 # vercel
 .vercel
 
+# internal build plans, not meant for a public repo
+docs/plans/
+
+# unrun throwaway spike, ships an unauthenticated public route
+app/api/embed-spike/
+
+# working notes and scratch state, not part of the product
+.claude/
+COMMIT_MESSAGES.md
+
+# built but not wired to a page yet, and whether it belongs on /projects
+# is still an open product question
+components/projects/GitHubRepoList.tsx
+
 # typescript
 *.tsbuildinfo
 
