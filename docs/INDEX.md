@@ -59,9 +59,9 @@ Touch this when: contact form fields change, rate limit needs tuning, or a new n
 Depends on: `lib/contact-validation.ts`, `lib/rate-limit.ts`, `resend` (dynamic import), `@supabase/supabase-js` (dynamic import), env vars `RESEND_API_KEY` / `CONTACT_NOTIFY_EMAIL` / `CONTACT_FROM_EMAIL` / `NEXT_PUBLIC_SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY`.
 
 ### app/projects/page.tsx
-`/projects`. Server component: receives async `searchParams` (Next 15 pattern), awaits them, and fetches all projects, then runs them through the pure helpers in `lib/project-filters.ts` (category filter, sort, split into featured/rest). Filtering happens server-side from whatever query string the request arrives with, so the page renders correctly with JavaScript disabled - `<ProjectControls>` (client) only rewrites the URL. No `export const revalidate` here; this route is request-rendered since it reads `searchParams`.
+`/projects`. Server component: receives async `searchParams` (Next 15 pattern), awaits them, and fetches all projects (in parallel with `getGitHubActivity()`), then runs them through the pure helpers in `lib/project-filters.ts` (category filter, sort, split into featured/rest). Filtering happens server-side from whatever query string the request arrives with, so the page renders correctly with JavaScript disabled - `<ProjectControls>` (client) only rewrites the URL. No `export const revalidate` here; this route is request-rendered since it reads `searchParams`. A `<ContributionGrid>` sits at the top of the body as the first child of `.container-page`, the same container `<PageHeader>` uses, so it lines up with the "Projects" title at every width; it renders nothing without a `GITHUB_TOKEN`.
 Touch this when: filter/sort behavior or the featured-vs-rest split logic changes.
-Depends on: `lib/project-filters.ts`, `lib/queries.ts` (`getAllProjects`), `components/projects/ProjectControls.tsx`, `components/projects/ProjectGrid.tsx`.
+Depends on: `lib/project-filters.ts`, `lib/queries.ts` (`getAllProjects`), `lib/github.ts` (`getGitHubActivity`), `components/github/ContributionGrid.tsx`, `components/projects/ProjectControls.tsx`, `components/projects/ProjectGrid.tsx`.
 
 ### app/projects/[slug]/page.tsx
 Project detail page. Statically generated via `generateStaticParams` from `getProjectSlugs()`; 404s via `notFound()` for unknown slugs. Receives async `params` (Next 15 pattern) and awaits the slug. Renders tech stack, live/GitHub links (suppressed by `isGitHubProfileRoot` when URL is the profile root), and a `CreativeWork` JSON-LD block.
@@ -155,9 +155,13 @@ Homepage-only sections.
 ### components/github/
 GitHub data visualization and repo listing.
 
-- **GitHubActivity.tsx** (server) - three genuinely different renderings based on `GitHubActivity` union type: (1) `calendar` mode: a 30-day contribution strip + top 3 recent repos; (2) `events` mode: unordered list of public events from the last 90 days (shown when auth token missing); (3) a bare recently-pushed repo list, or nothing at all, when neither calendar nor events data came back. The 30-column strip is drawn only in calendar mode - the events feed never had daily granularity, so fabricating a flat strip would misrepresent the account. Bar heights respond to the theme via CSS custom properties (contribution ramp hues vary by theme). Renders its own repo rows inline; does not delegate to a separate repo-list component.
+- **ContributionGrid.tsx** (server) - the 30-day contribution grid itself, rendered by both `/` (inside `GitHubActivitySection`) and `/projects`, so the same data can never appear in two colours on two pages. Returns `null` unless `activity.mode === "calendar"`, and callers cannot override that: only the GraphQL calendar carries daily granularity, so without a `GITHUB_TOKEN` nothing is drawn rather than a zero-filled 30 squares. Bars are accent green in three tiers plus a `line-strong` zero track, every tier measured against `--base` in both themes (see the `barTone` comment for the ratios). Height is a deliberate second, non-colour channel: a zero day is a 3px track and any day with contributions is at least 8px. Optional `label` renders an `<h2>` plus the window total; optional `className` carries outer spacing so a null render leaves no empty margin.
+  Touch this when: the tier ramp, the day labels, or the grid's aria summary change. Any colour change here must be re-measured in both themes, not eyeballed.
+  Depends on: `lib/types.ts` (`GitHubActivity`, `ContributionDay`).
+- **ContributionGrid.test.tsx** - column count, the accent tier ramp, per-day date+count labels, the label/total header, the zero track's token and its height floor, and the three no-calendar paths that must render nothing.
+- **GitHubActivity.tsx** (server) - three genuinely different renderings based on `GitHubActivity` union type: (1) `calendar` mode: `<ContributionGrid>` + top 3 recent repos; (2) `events` mode: unordered list of public events from the last 90 days (shown when auth token missing); (3) a bare recently-pushed repo list, or nothing at all, when neither calendar nor events data came back. Renders its own repo rows inline; does not delegate to a separate repo-list component.
   Touch this when: the GitHub data display looks wrong, or new fields arrive from the API.
-  Depends on: `lib/github.ts` (activity + repos types).
+  Depends on: `components/github/ContributionGrid.tsx`, `lib/github.ts` (activity + repos types).
 - **GitHubActivity.test.tsx** - exercises all three activity modes (calendar, events, unavailable) and the repo rendering.
 
 ### components/contact/ContactForm.tsx
@@ -245,7 +249,7 @@ Structured-data (JSON-LD) builders - `buildPersonSchema`, `buildWebSiteSchema`, 
 Touch this when: a schema.org type is added/changed, or a route's metadata is missing a field.
 
 ### Tests (colocated in `lib/` and `components/`)
-Test suite totals 171 passing tests across 13 test files.
+Test suite totals 222 passing tests across 15 test files.
 - **queries.test.ts** - exercises the mock-mode data layer end to end: settings shape, project rating sort, featured-only filter, post date sort, slug lookup (found + not-found).
 - **contact-validation.test.ts** - field-level and whole-form validation, including blank/whitespace-only input and the honeypot check.
 - **project-filters.test.ts** - category filtering, all three sort comparators, and search-param parsing against garbage/missing values.
@@ -254,7 +258,9 @@ Test suite totals 171 passing tests across 13 test files.
 - **github.test.ts** - exercises GitHub activity modes (calendar, events, unavailable) and rate-limit handling.
 - **rss.test.ts** - feed parsing, text stripping, excerpt truncation, and stale-cache fallback when a feed fails.
 - **blog-feed.test.ts** - merged feed deduplication, date sort, external-to-Post coercion, and the empty-Sanity/empty-external edge cases.
+- **theme-tokens.test.ts** - scans `app/`, `components/`, `lib/` and `tailwind.config.ts` from disk for raw colour (hex, Tailwind palette classes, bare white/black, `rgb()`/`hsl()` literals), skipping git-ignored files. `app/opengraph-image.tsx` is the one allowlisted file.
 - **github/GitHubActivity.test.tsx** - activity rendering and repo list display.
+- **github/ContributionGrid.test.tsx** - the shared 30-day grid: column count, accent tier ramp, per-day date+count labels, the zero track's token and height floor, and the three no-calendar paths that must render nothing.
 - **hero/HeroParticleField.test.tsx** - particle field animation and prefers-reduced-motion handling.
 - **ui/LookingFor.test.tsx** - recruiter section rendering and data presence checks.
 - **projects/EvaluationMetrics.test.tsx** - project rating and metric display.
