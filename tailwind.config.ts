@@ -26,6 +26,10 @@ const config: Config = {
         //   gold   = proof  (things he has done)
         //   warm   = fault  (things that went wrong)
         // An accent outside its job is a review comment, not a taste call.
+        //
+        // One owner-granted exception, 2026-08-02: the GitHub contribution grid
+        // and its count are accent, not gold, so the graph reads the way
+        // GitHub's own does. See barTone in components/github/ContributionGrid.tsx.
         base: "rgb(var(--base) / <alpha-value>)",
         surface: "rgb(var(--surface) / <alpha-value>)",
         elevated: "rgb(var(--elevated) / <alpha-value>)",

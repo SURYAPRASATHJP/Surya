@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { ContributionGrid } from "@/components/github/ContributionGrid";
 import { ProjectControls } from "@/components/projects/ProjectControls";
 import { ProjectGrid } from "@/components/projects/ProjectGrid";
 import { ProjectsEmptyState } from "@/components/projects/ProjectsEmptyState";
@@ -15,6 +16,7 @@ import {
   PROJECT_PARAM_KEYS,
   type RawSearchParams,
 } from "@/lib/project-filters";
+import { getGitHubActivity } from "@/lib/github";
 import { getAllProjects, getSiteSettings } from "@/lib/queries";
 
 // No `export const revalidate` here either: this route reads `searchParams`,
@@ -51,7 +53,10 @@ interface ProjectsPageProps {
 export default async function ProjectsPage({
   searchParams,
 }: ProjectsPageProps) {
-  const projects = await getAllProjects();
+  const [projects, activity] = await Promise.all([
+    getAllProjects(),
+    getGitHubActivity(),
+  ]);
   const availableCategories = getAvailableCategories(projects);
   const params = parseProjectSearchParams(
     await searchParams,
@@ -90,6 +95,19 @@ export default async function ProjectsPage({
         description="Filter by category, sort by rating/date/name, and switch between grid and list views."
       />
       <div className="container-page py-12">
+        {/*
+          Same .container-page as <PageHeader>, and the first thing inside it,
+          so the grid's leftmost column sits on the same content edge as the
+          "Projects" title at every width - no per-breakpoint margin to keep
+          in sync. Renders nothing at all without a GITHUB_TOKEN; the margin
+          rides on the component so a null render leaves no gap.
+        */}
+        <ContributionGrid
+          activity={activity}
+          label="Last 30 days"
+          className="mb-10"
+        />
+
         {/*
           ProjectControls uses next/navigation's useSearchParams(), which
           Next.js requires to sit under a Suspense boundary so a client
