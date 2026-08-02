@@ -93,7 +93,7 @@ describe("validateContactForm", () => {
     const result = validateContactForm({
       name: "José García 田中太郎",
       email: "jose@example.com",
-      message: "Loved your work! 🚀🔥 Let's talk — très bien 😊",
+      message: "Loved your work! 🚀🔥 Let's talk - très bien 😊",
     });
     expect(result.valid).toBe(true);
     expect(result.errors).toEqual({});

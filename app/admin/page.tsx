@@ -13,7 +13,7 @@ export default function AdminPage() {
   return (
     <>
       <PageHeader eyebrow="Private" title="Admin dashboard" />
-      <PhasePlaceholder phase="Phase 3 — admin dashboard + auth middleware" />
+      <PhasePlaceholder phase="Phase 3 - admin dashboard + auth middleware" />
     </>
   );
 }

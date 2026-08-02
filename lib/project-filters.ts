@@ -33,7 +33,7 @@ export const DEFAULT_VIEW: ViewMode = "grid";
 export const SORT_LABEL: Record<SortMode, string> = {
   "top-rated": "Top rated",
   newest: "Newest",
-  alphabetical: "A – Z",
+  alphabetical: "A - Z",
 };
 
 /** Canonical category order, taken from CATEGORY_LABEL so it stays in sync. */
