@@ -2,11 +2,132 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Fixed dark theme. Do not add a light mode or prefers-color-scheme block. */
+/*
+ * THEME CONTRACT
+ *
+ * Selector: `data-theme` on <html>, with exactly two values, "dark" or "light".
+ * Whatever sets it must always resolve to one of those two - never leave it on
+ * "system", because the toggle needs to read the *resolved* theme back out of
+ * the DOM and CSS cannot tell it which way a media query went.
+ *
+ *   <html data-theme="dark">
+ *
+ * With the attribute absent, the OS preference decides (the media query below),
+ * so a page that renders before the inline script runs - or with JS off - is
+ * still correct rather than stuck. That is the whole reason the attribute is
+ * scoped with :not() rather than being the only switch.
+ *
+ * The no-flash script belongs in <head>, before any paint:
+ *
+ *   (function () {
+ *     try {
+ *       var saved = localStorage.getItem("theme");
+ *       document.documentElement.dataset.theme =
+ *         saved === "light" || saved === "dark"
+ *           ? saved
+ *           : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+ *     } catch (e) {}
+ *   })();
+ *
+ * `data-theme` was chosen over Tailwind's `darkMode: "class"` convention on
+ * purpose: nothing in this codebase uses `dark:` variants - every colour
+ * resolves through the variables below - so the convention buys nothing, while
+ * an explicit two-value attribute makes "which theme am I in" readable instead
+ * of inferred from the absence of a class.
+ *
+ * Channels are space-separated so Tailwind's `/40` opacity modifiers work.
+ * Every ratio in the comments is measured against that theme's own `base`.
+ */
+
+/* Dark: mostly black with some white. */
+:root {
+  color-scheme: dark;
+
+  --base: 10 10 11; /* #0A0A0B - near-black, one point of blue so it is not a flat #000 */
+  --surface: 20 20 22; /* #141416 - cards */
+  --elevated: 38 38 44; /* #26262C - a wash at /40 (footer hire-strip, blog rows), solid for the active view-toggle segment */
+  --hairline: 35 35 38; /* #232326 - 1.26:1, the old rgba(255,255,255,.08) pre-blended */
+  --line-strong: 102 102 109; /* #66666D - 3.47:1 on base, 3.23:1 on surface */
+
+  --accent: 0 229 176; /* #00E5B0 - 12.09:1 */
+  --accent-warm: 242 65 90; /* #F2415A - 5.35:1 */
+  --accent-gold: 245 184 51; /* #F5B833 - 11.11:1 */
+  --error: 255 95 114; /* #FF5F72 - 6.72:1 */
+
+  --content: 237 237 239; /* #EDEDEF - 16.93:1 */
+  --content-muted: 161 161 168; /* #A1A1A8 - 7.71:1 */
+  --content-faint: 136 136 143; /* #88888F - 5.61:1 */
+
+  --grid-line: rgba(255, 255, 255, 0.035);
+
+  /* On black a bloom reads as emitted light, which is the point. */
+  --shadow-glow: 0 0 24px -4px rgb(var(--accent) / 0.35);
+  --shadow-lift: 0 12px 32px -12px rgba(0, 0, 0, 0.7);
+}
+
+/* Light: mostly white with some black. */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --base: 255 255 255; /* #FFFFFF */
+  --surface: 236 237 240; /* #ECEDF0 - dark enough that the cards' /60 fill still reads on white */
+  --elevated: 213 214 219; /* #D5D6DB - lands at #EEEEF1 once Footer applies its /40 */
+  --hairline: 227 227 232; /* #E3E3E8 - 1.28:1, deliberately the same weight as dark's */
+  --line-strong: 132 132 140; /* #84848C - 3.71:1 on base, 3.17:1 on surface */
+
+  --accent: 0 112 86; /* #007056 - 6.08:1. Same 166deg hue as #00E5B0, dropped in value */
+  --accent-warm: 217 34 68; /* #D92244 - 4.93:1 */
+  --accent-gold: 138 95 0; /* #8A5F00 - 5.65:1. Bronze, because #F5B833 is 1.78:1 on white */
+  --error: 194 24 58; /* #C2183A - 6.02:1 */
+
+  --content: 20 20 22; /* #141416 - 18.40:1 */
+  --content-muted: 85 85 92; /* #55555C - 7.39:1 */
+  --content-faint: 103 103 111; /* #67676F - 5.61:1, matching dark rung for rung */
+
+  --grid-line: rgba(0, 0, 0, 0.045);
+
+  /* A blur under a button on white is a smudge, so the glow becomes a ring:
+     the accent tint is spent on a crisp 1px halo plus a hairline drop instead
+     of 24px of blur. Same token, same job, different physics. */
+  --shadow-glow: 0 0 0 1px rgb(var(--accent) / 0.35), 0 1px 3px -1px rgb(var(--accent) / 0.3);
+  --shadow-lift: 0 10px 24px -12px rgba(15, 15, 20, 0.28), 0 1px 2px rgba(15, 15, 20, 0.06);
+}
+
+/*
+ * Duplicated on purpose. The attribute is authoritative once the script has
+ * run; this covers the first paint and the no-JS case. `light` also matches
+ * when the OS states no preference, which is the web's default and what we
+ * want. Keep the two light blocks in sync - they are the only duplication in
+ * the token layer.
+ */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+
+    --base: 255 255 255;
+    --surface: 236 237 240;
+    --elevated: 213 214 219;
+    --hairline: 227 227 232;
+    --line-strong: 132 132 140;
+
+    --accent: 0 112 86;
+    --accent-warm: 217 34 68;
+    --accent-gold: 138 95 0;
+    --error: 194 24 58;
+
+    --content: 20 20 22;
+    --content-muted: 85 85 92;
+    --content-faint: 103 103 111;
+
+    --grid-line: rgba(0, 0, 0, 0.045);
+
+    --shadow-glow: 0 0 0 1px rgb(var(--accent) / 0.35), 0 1px 3px -1px rgb(var(--accent) / 0.3);
+    --shadow-lift: 0 10px 24px -12px rgba(15, 15, 20, 0.28), 0 1px 2px rgba(15, 15, 20, 0.06);
+  }
+}
 
 @layer base {
   html {
-    color-scheme: dark;
     scroll-behavior: smooth;
   }
 
@@ -22,17 +143,42 @@
     @apply outline-none ring-2 ring-accent/70 ring-offset-2 ring-offset-base;
   }
 
+  /* Tracking is per-rung, not blanket - display type goes negative, micro-type
+     goes positive. See the fontSize scale in tailwind.config.ts. */
   h1,
   h2,
   h3,
   h4 {
-    @apply font-mono tracking-tight text-content;
+    @apply font-mono text-content;
   }
 }
 
 @layer components {
   .container-page {
     @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+
+  /*
+   * Vertical rhythm: three paddings, nothing else. Sections own their own
+   * padding so a hairline can sit between any two of them - page bodies should
+   * not add space-y-* on top. scroll-mt clears the 64px sticky header for any
+   * section that becomes a #hash target.
+   */
+  .section-loose {
+    @apply scroll-mt-20 py-24 sm:py-32;
+  }
+
+  .section {
+    @apply scroll-mt-20 py-16 sm:py-24;
+  }
+
+  .section-tight {
+    @apply scroll-mt-20 py-12 sm:py-16;
+  }
+
+  /* The <h2> rung. Distinct from .label-mono, which is the eyebrow above it. */
+  .section-heading {
+    @apply font-mono text-heading text-content sm:text-[1.75rem];
   }
 
   .surface-card {
@@ -43,13 +189,15 @@
     @apply -translate-y-0.5 border-accent/30 bg-surface shadow-lift;
   }
 
+  /* Eyebrow only. It is not a section heading - use .section-heading for that. */
   .label-mono {
-    @apply font-mono text-xs uppercase tracking-[0.18em] text-content-muted;
+    @apply font-mono text-label uppercase text-content-muted;
   }
 
-  /* Two-digit index in front of a capability or skill group, e.g. "01". */
+  /* Two-digit index in front of a capability or skill group, e.g. "01".
+     Not the accent: an index is not an action. */
   .num-mono {
-    @apply font-mono text-xs tracking-[0.12em] text-accent;
+    @apply font-mono text-micro tracking-[0.12em] text-content-faint;
   }
 
   /* Small pill for a tech-stack or skill-group item. */
@@ -57,15 +205,86 @@
     @apply rounded-full border border-hairline bg-surface/40 px-2.5 py-1 font-mono text-[11px] text-content-muted;
   }
 
+  /* Empty-state panel: dashed border signals "nothing to show" at a glance. */
+  .empty-panel {
+    @apply rounded-lg border border-dashed border-hairline p-8;
+  }
+
   /*
    * /projects card: a native <details>/<summary> disclosure so the expanded
    * detail is keyboard- and screen-reader-native, not a custom aria-expanded
-   * div. We override the browser's default "hide everything but <summary>
-   * when closed" behaviour so the expanded panel can additionally be
-   * revealed on hover/focus-within as a peek, on top of the native
-   * click-to-toggle [open] state - see components/projects/ProjectCard.tsx
-   * for the full rationale.
+   * div - see components/projects/ProjectCard.tsx for the full rationale.
+   *
+   * There are two reveals, and they are deliberately not the same thing:
+   *
+   *   peek (:hover / keyboard focus) - the full panel hung off the bottom of
+   *     the card as an absolutely positioned overlay. The card's own box is
+   *     unchanged, so sweeping a mouse across the grid pushes no rows taller
+   *     and shifts no layout - the peek floats over whatever is below it
+   *     instead. It shows the same content as the open state; the chevron's
+   *     180deg rotation on [open] is what tells the two apart.
+   *
+   *   open ([open]) - the whole panel rejoins the flow and the card genuinely
+   *     grows. That reflow is correct: the visitor asked for it, and this is the
+   *     path that works with JavaScript disabled, so it has to be real layout
+   *     rather than a floating layer that would sit over its neighbours.
+   *
+   * :not([open]) makes the two mutually exclusive, so neither has to undo the
+   * other's declarations.
+   *
+   * The summary's focus condition is :has(summary:focus-visible), never plain
+   * :focus-within on the whole card. Clicking a <summary> leaves it focused, so
+   * :focus-within on the card kept matching after a click-to-close and held the
+   * peek open on whichever card last had focus - which read as "the card
+   * refuses to close". :focus-visible is false for a mouse click and true for
+   * keyboard focus, which is exactly the distinction the peek wants.
+   *
+   * The peek's own content is a second, narrower :has() clause:
+   * :has(.project-card-expanded:focus-within). It exists so that tabbing off
+   * the summary onto one of the peek's own links doesn't drop the peek out
+   * from under the link the instant focus leaves the summary. Plain
+   * :focus-within is safe to use here (unlike on the summary) because nothing
+   * inside .project-card-expanded is a toggle control that a click can
+   * desync from its own state.
    */
+  .project-card {
+    position: relative;
+  }
+
+  /* Grid items paint in DOM order, so without this the next card in the row
+     would cover the peek overlay. Stays well under the sticky header's z-50.
+     :has(.project-card-expanded:focus-within) covers Tab landing on a link
+     inside the peek: without it, the moment focus left the summary the
+     :focus-visible clause below would stop matching and the peek would
+     disappear out from under the very link the user just tabbed onto. This
+     is safe to key off plain :focus-within (not :focus-visible) because
+     nothing inside .project-card-expanded is a toggle control - the stuck-
+     open bug this file works around only happens for the <summary>, which a
+     click leaves focused without ever setting :focus-visible. */
+  .project-card:hover,
+  .project-card:has(.project-card-summary:focus-visible),
+  .project-card:has(.project-card-expanded:focus-within) {
+    z-index: 10;
+  }
+
+  /* Keyboard parity: a tabbed-to card should read as active exactly the way a
+     hovered one does, and it keeps the card's fill matching the overlay's. */
+  .project-card:has(.project-card-summary:focus-visible),
+  .project-card:has(.project-card-expanded:focus-within) {
+    @apply -translate-y-0.5 border-accent/30 bg-surface shadow-lift;
+  }
+
+  /* The one unambiguous open/closed signal, and the only part of the card that
+     the peek cannot imitate. The global reduced-motion block kills the
+     transition. */
+  .project-card-chevron {
+    transition: transform 200ms ease;
+  }
+
+  .project-card[open] .project-card-chevron {
+    transform: rotate(180deg);
+  }
+
   .project-card-summary {
     list-style: none;
   }
@@ -79,18 +298,53 @@
     display: none;
   }
 
-  .project-card:hover .project-card-expanded,
-  .project-card:focus-within .project-card-expanded,
-  .project-card[open] .project-card-expanded {
+  /* Peek geometry. Offsets resolve against the card's padding box, so the -1px
+     insets put the overlay's own border exactly on top of the card's, and
+     top:100% lands it on the card's bottom edge. No height cap: the overlay
+     grows to fit its content, and because it stays position:absolute that
+     growth never touches the card's own box or the grid row beneath it.
+     Inert while display:none. */
+  .project-card:not([open]) > .project-card-expanded {
+    position: absolute;
+    top: 100%;
+    left: -1px;
+    right: -1px;
+    @apply rounded-b-lg border-x border-b border-hairline bg-surface shadow-lift;
+  }
+
+  /* (hover: hover) keeps the peek off touch screens, where :hover sticks after
+     a tap and would flicker the panel back on as the visitor closes it. */
+  @media (hover: hover) {
+    .project-card:not([open]):hover > .project-card-expanded {
+      display: block;
+    }
+  }
+
+  .project-card:not([open]):has(
+      .project-card-summary:focus-visible,
+      .project-card-expanded:focus-within
+    )
+    > .project-card-expanded {
     display: block;
   }
 
-  /* Hidden once the panel is already visible some other way, so the hint
-     never contradicts what's on screen. */
-  .project-card:hover .project-card-hint,
-  .project-card:focus-within .project-card-hint,
-  .project-card[open] .project-card-hint {
-    display: none;
+  .project-card[open] > .project-card-expanded {
+    display: block;
+  }
+
+  /* Browsers that slot closed <details> content into ::details-content give it
+     content-visibility: hidden, which display:block alone cannot override.
+     Older engines drop the whole rule as an unknown selector, which is fine.
+     The peek shows the full panel now (no clip), so the actions row is part
+     of what gets exposed here rather than being hidden separately - a link a
+     mouse user can see during hover is one a keyboard user tabbing through
+     the same content should be able to reach too. */
+  .project-card:not([open]):hover::details-content,
+  .project-card:not([open]):has(
+      .project-card-summary:focus-visible,
+      .project-card-expanded:focus-within
+    )::details-content {
+    content-visibility: visible;
   }
 }
 
@@ -100,7 +354,7 @@
   }
 
   .bg-grid-faint {
-    @apply bg-grid bg-grid;
+    @apply bg-grid-lines bg-grid-48;
   }
 }
 
