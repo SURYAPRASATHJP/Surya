@@ -1,11 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import HeroCanvas from "@/components/hero/HeroCanvas";
+import { GitHubActivitySection } from "@/components/github/GitHubActivity";
+import { Hero } from "@/components/hero/Hero";
+import { ProofLine } from "@/components/home/ProofLine";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { LookingFor } from "@/components/ui/LookingFor";
+import { getGitHubActivity, getGitHubRepos } from "@/lib/github";
 import { getFeaturedProjects, getSiteSettings } from "@/lib/queries";
 import { buildPersonSchema, buildWebSiteSchema } from "@/lib/seo";
-import { AVAILABILITY_LABEL } from "@/lib/types";
+
+// There is deliberately no `export const revalidate` here. Next only reads a
+// literal from that export, and the GitHub fetches in lib/github.ts already
+// carry `next: { revalidate: 300 }`, which is what sets this route's ISR
+// period - the build output reports 5m for `/`. Repeating 300 here would give
+// the same policy two homes that could drift apart.
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
@@ -30,83 +39,41 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-// All copy here comes from siteSettings, never from JSX strings. The hero
-// section has a subtle Three.js particle accent behind the copy - see
-// components/hero/. It is decoration only: aria-hidden, pointer-events:none,
-// and it bails out entirely under prefers-reduced-motion.
+// All copy here comes from siteSettings, never from JSX strings. The Three.js
+// particle accent that used to sit behind this hero now lives on /chat - the
+// portrait wants the same region, and a face earns more trust than particles.
 export default async function HomePage() {
-  const [settings, featured] = await Promise.all([
+  const [settings, featured, activity, repoFeed] = await Promise.all([
     getSiteSettings(),
     getFeaturedProjects(),
+    getGitHubActivity(),
+    getGitHubRepos(),
   ]);
 
   return (
-    <div className="animate-fade-up">
+    <div>
       <JsonLd schema={buildPersonSchema(settings)} />
       <JsonLd schema={buildWebSiteSchema(settings)} />
 
-      <section className="relative border-b border-hairline">
-        <HeroCanvas />
-        <div className="container-page py-20 sm:py-28">
-          <div className="mb-5 flex flex-wrap items-center gap-3">
-            <p className="label-mono inline-flex items-center gap-2 rounded-full border border-hairline px-3 py-1">
-              <span className="h-1.5 w-1.5 rounded-full bg-accent shadow-glow" />
-              {AVAILABILITY_LABEL[settings.availabilityStatus]}
-            </p>
-            {settings.location && (
-              <p className="label-mono">{settings.location}</p>
-            )}
-          </div>
-
-          <h1 className="max-w-3xl text-balance text-4xl font-semibold leading-tight sm:text-6xl">
-            {settings.ownerName}
-          </h1>
-          {settings.ownerRole && (
-            <p className="mt-3 font-mono text-sm text-accent sm:text-base">
-              {settings.ownerRole}
-            </p>
-          )}
-          <p className="mt-5 max-w-prose text-lg text-content-muted">
-            {settings.ownerOneLiner}
-          </p>
-
-          <div className="mt-9 flex flex-wrap gap-3">
-            <Link
-              href="/projects"
-              className="rounded border border-accent/40 bg-accent/10 px-5 py-2.5 font-mono text-sm text-accent transition-all hover:bg-accent/20 hover:shadow-glow"
-            >
-              View my work
-            </Link>
-            <Link
-              href="/chat"
-              className="rounded border border-hairline px-5 py-2.5 font-mono text-sm text-content-muted transition-colors hover:border-accent/30 hover:text-content"
-            >
-              Chat with my AI
-            </Link>
-            <Link
-              href="/resume"
-              className="rounded border border-hairline px-5 py-2.5 font-mono text-sm text-content-muted transition-colors hover:border-accent/30 hover:text-content"
-            >
-              Resume
-            </Link>
-          </div>
-        </div>
-      </section>
+      <Hero settings={settings} />
+      <ProofLine points={settings.proofPoints} />
 
       {settings.currentlyWorkingOn && (
-        <section className="border-b border-hairline">
-          <div className="container-page py-10">
+        <section className="section-tight border-b border-hairline">
+          <div className="container-page">
             <p className="label-mono mb-2">Currently working on</p>
-            <p className="max-w-prose text-content-muted">
+            <p className="max-w-prose text-body text-content-muted">
               {settings.currentlyWorkingOn}
             </p>
           </div>
         </section>
       )}
 
-      <section className="container-page py-14">
-        <div className="mb-6 flex items-baseline justify-between gap-4">
-          <h2 className="text-xl font-semibold">Featured work</h2>
+      <GitHubActivitySection activity={activity} repos={repoFeed.repos} />
+
+      <section className="container-page section">
+        <div className="mb-8 flex items-baseline justify-between gap-4">
+          <h2 className="section-heading">Featured work</h2>
           <Link
             href="/projects"
             className="inline-flex min-h-[24px] items-center font-mono text-xs text-content-muted transition-colors hover:text-accent"
@@ -123,17 +90,17 @@ export default async function HomePage() {
                 className="surface-card block h-full p-5"
               >
                 <div className="mb-2 flex items-center gap-2">
-                  <h3 className="text-base font-semibold">{project.title}</h3>
+                  <h3 className="text-subheading">{project.title}</h3>
                   {project.isWIP && (
-                    <span className="rounded border border-accent-gold/40 px-1.5 py-0.5 font-mono text-[10px] uppercase text-accent-gold">
+                    <span className="rounded border border-accent-gold/40 px-1.5 py-0.5 font-mono text-micro uppercase text-accent-gold">
                       WIP
                     </span>
                   )}
                 </div>
-                <p className="text-sm leading-relaxed text-content-muted">
+                <p className="text-body-sm leading-relaxed text-content-muted">
                   {project.description}
                 </p>
-                <p className="mt-4 font-mono text-[11px] text-content-faint">
+                <p className="mt-4 font-mono text-micro text-content-faint">
                   {project.techStack.slice(0, 4).join(" · ")}
                 </p>
               </Link>
@@ -141,6 +108,10 @@ export default async function HomePage() {
           ))}
         </ul>
       </section>
+
+      <div className="container-page">
+        <LookingFor data={settings.lookingFor} />
+      </div>
     </div>
   );
 }
